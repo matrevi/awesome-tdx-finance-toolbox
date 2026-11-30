@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="99" height="24" viewBox="0 0 99 24" role="img" aria-labelledby="title">
+  <title id="title">MCP tools: 8</title>
+  <defs>
+    <clipPath id="badge-edge"><rect width="99" height="24" rx="4"/></clipPath>
+  </defs>
+  <g clip-path="url(#badge-edge)">
+    <rect width="72" height="24" fill="#30282c"/>
+    <rect x="72" width="27" height="24" fill="#765242"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle">
+    <text x="36" y="16" fill="#f0e5e9">MCP tools</text>
+    <text x="85.5" y="16" fill="#fff7f6" font-weight="700">8</text>
+  </g>
+</svg>

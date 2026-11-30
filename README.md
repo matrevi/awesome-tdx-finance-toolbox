@@ -1,8 +1,19 @@
 # ![TDX Finance Toolbox](assets/tdx-finance-toolbox-logo-horizontal.webp)
 
-**English** · [简体中文](README.zh-CN.md)　 |　 [Quick start](#quick-start) · [Research skills](#research-skills) · [Tool reference](#tool-reference)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick start</a>
+</p>
 
-Research China's A-share market in Codex, Claude Code, DeepSeek Harness or Antigravity CLI with data from TongDaXin (通达信). **8 MCP tools** fetch quotes, price bars and company fundamentals. **48 research skills** help your assistant interpret a cash flow statement, explain a company's main business or trace a stock's intraday moves.
+<p align="center">
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="MIT license"></a>
+  <a href="docs/versioning.md"><img src="assets/badges/version.svg" alt="Project version 1.0.0"></a>
+  <a href="#tool-reference"><img src="assets/badges/tools.svg" alt="8 MCP tools"></a>
+  <a href="#research-skills"><img src="assets/badges/skills.svg" alt="48 research skills"></a>
+</p>
+
+<p align="center"><strong>TongDaXin data for AI-assisted A-share research</strong></p>
+
+Look up a quote, read a company's cash flow statement or follow a stock through the trading day in Codex, Claude Code, DeepSeek Harness or Antigravity CLI. The tools fetch market data, and the skills guide your assistant through each research question.
 
 > List the first three indices in the TDX broad-market group (`宽基规模`). Include their exchange codes.
 

@@ -1,8 +1,19 @@
 # ![通达信金融工具箱](assets/tdx-finance-toolbox-logo-horizontal.webp)
 
-[English](README.md) · **简体中文**　 |　 [快速开始](#快速开始) · [投研技能](#投研技能) · [工具参考](#工具参考)
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速开始">快速开始</a>
+</p>
 
-在 Codex、Claude Code、DeepSeek Harness 或 Antigravity CLI 里，用通达信数据研究 A 股。**8 个 MCP 工具**提供行情、K 线和公司基本面数据。借助 **48 个投研技能**，你可以让助手解读现金流量表、梳理公司主营业务，或复盘一只股票的盘中走势。
+<p align="center">
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="MIT 许可证"></a>
+  <a href="docs/versioning.md"><img src="assets/badges/version.svg" alt="项目版本 1.0.0"></a>
+  <a href="#工具参考"><img src="assets/badges/tools.svg" alt="8 个 MCP 工具"></a>
+  <a href="#投研技能"><img src="assets/badges/skills.svg" alt="48 个投研技能"></a>
+</p>
+
+<p align="center"><strong>用通达信数据，让 AI 助手帮你研究 A 股</strong></p>
+
+在 Codex、Claude Code、DeepSeek Harness 或 Antigravity CLI 中，你可以查一笔行情、读一家公司的现金流量表，或复盘一只股票的盘中走势。工具负责取数，技能指导助手按研究问题选择数据、解读结果。
 
 > 请列出通达信「宽基规模」分组里的前三个指数，附上带交易所后缀的代码。
 
