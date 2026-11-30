@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="assets/badges/license.svg" alt="MIT license"></a>
-  <a href="docs/versioning.md"><img src="assets/badges/version.svg" alt="Project version 1.0.0"></a>
-  <a href="#tool-reference"><img src="assets/badges/tools.svg" alt="8 MCP tools"></a>
-  <a href="#research-skills"><img src="assets/badges/skills.svg" alt="48 research skills"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+  <a href="docs/versioning.md"><img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Project version 1.0.0"></a>
+  <a href="#tool-reference"><img src="https://img.shields.io/badge/MCP%20tools-8-blue" alt="8 MCP tools"></a>
+  <a href="#research-skills"><img src="https://img.shields.io/badge/skills-48-blueviolet" alt="48 research skills"></a>
 </p>
 
 <p align="center"><strong>TongDaXin data for AI-assisted A-share research</strong></p>

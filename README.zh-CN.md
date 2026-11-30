@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="assets/badges/license.svg" alt="MIT 许可证"></a>
-  <a href="docs/versioning.md"><img src="assets/badges/version.svg" alt="项目版本 1.0.0"></a>
-  <a href="#工具参考"><img src="assets/badges/tools.svg" alt="8 个 MCP 工具"></a>
-  <a href="#投研技能"><img src="assets/badges/skills.svg" alt="48 个投研技能"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT 许可证"></a>
+  <a href="docs/versioning.md"><img src="https://img.shields.io/badge/version-1.0.0-blue" alt="项目版本 1.0.0"></a>
+  <a href="#工具参考"><img src="https://img.shields.io/badge/MCP%20tools-8-blue" alt="8 个 MCP 工具"></a>
+  <a href="#投研技能"><img src="https://img.shields.io/badge/skills-48-blueviolet" alt="48 个投研技能"></a>
 </p>
 
 <p align="center"><strong>用通达信数据，让 AI 助手帮你研究 A 股</strong></p>
