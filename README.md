@@ -1,37 +1,84 @@
-# awesome-tdx-finance-toolbox
+# ![TDX Finance Toolbox](assets/tdx-finance-toolbox-logo-horizontal.webp)
 
-English · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)　 |　 [Quick start](#quick-start) · [Research skills](#research-skills) · [Tool reference](#tool-reference)
 
-Use TongDaXin (TDX) data to research Chinese A-shares from an AI assistant. The repository contains **8 data tools and 48 research skills**. For example, an assistant can resolve a company name to its market and code, fetch its F10 company profile, and use a skill to explain its main business.
+Research China's A-share market in Codex, Claude Code, DeepSeek Harness or Antigravity CLI with data from TongDaXin (通达信). **8 MCP tools** fetch quotes, price bars and company fundamentals. **48 research skills** help your assistant interpret a cash flow statement, explain a company's main business or trace a stock's intraday moves.
 
-Version 1.0.0 builds native plugin packages for **Codex, Claude Code, DeepSeek Harness (DSH) and Antigravity CLI**. The OpenClaw plugin and standalone MCP command use the same eight tools. Credentials are optional for startup, skill discovery and both local catalogs. Availability of network tools depends on the upstream route and the network. [Architecture and verification](docs/architecture.md)
+> List the first three indices in the TDX broad-market group (`宽基规模`). Include their exchange codes.
 
-The repository's version line starts at **1.0.0**. If you already run a historical 3.x package, explicitly install the 1.0.0 artifact for your host. For the standalone npm package, use the 1.0.0 tarball below. An ordinary version upgrade from 3.x does not select 1.0.0. [Versioning and migration](docs/versioning.md)
+The assistant can answer this one offline. The first lines returned by `tdx_index_list` with `{"group":"宽基规模"}` are shown below.
 
-## Build and install a host plugin
+```text
+主要指数清单: 50/100 个（分组: 宽基规模）
+999999.SH 上证指数 [宽基规模]
+399001.SZ 深证成指 [宽基规模]
+399330.SZ 深证100 [宽基规模]
+```
 
-From a source checkout, run `npm ci` and `npm run build` with Node.js 22.16.0 or later. Run the command for your host from the checkout root. If using the release archive, run it from the extracted directory containing `dist/` and skip the build. A host CLI can have its own Node.js and sign-in requirements.
+## Quick start
 
-| Host | Install |
-|---|---|
-| Codex | `codex plugin marketplace add ./dist/codex` → `codex plugin add awesome-tdx-finance-toolbox@tdx-toolbox` |
-| Claude Code | `claude plugin marketplace add ./dist/claude-code` → `claude plugin install awesome-tdx-finance-toolbox@tdx-toolbox` |
-| DeepSeek Harness | `dsh plugin --profile web add "$PWD/dist/dsh-tdx-finance-toolbox-1.0.0.tgz"` |
-| Antigravity CLI | `agy plugin install ./dist/antigravity/plugins/awesome-tdx-finance-toolbox` |
-
-For DSH headless, substitute `--profile headless`. Keep the local marketplace directory at a stable path. To install only the MCP service, run `npm install --global ./dist/tdx-tdx-finance-mcp-1.0.0.tgz` and configure the client to launch `tdx-finance-mcp`. To install one skill, copy its complete directory from `dist/skills/` into a skills location supported by your host. A skill that calls a TDX tool needs the MCP service configured.
-
-## Run the MCP server from source
-
-Install Node.js **22.16.0 or later**, npm, and Git. Clone the repository using an account with access.
+To build the plugins from source, use **Node.js 22.16 or newer**.
 
 ```sh
 git clone https://github.com/matrevi/awesome-tdx-finance-toolbox.git
 cd awesome-tdx-finance-toolbox
 npm ci
+npm run build
 ```
 
-Configure your MCP client to start **node** with the absolute path to **mcp-stdio.mjs**. For clients that use an `mcpServers` JSON object, the configuration looks like this. Replace the example path with your checkout path. On Windows, a path such as `C:/projects/awesome-tdx-finance-toolbox/mcp-stdio.mjs` works as a JSON string.
+Already have an archive containing `dist/`? Start in the extracted directory. Choose your host below and run its commands there. Keep local marketplace directories in place after installation.
+
+<details open>
+<summary><strong>Codex</strong></summary>
+
+```sh
+codex plugin marketplace add ./dist/codex
+codex plugin add awesome-tdx-finance-toolbox@tdx-toolbox
+```
+
+</details>
+<details>
+<summary><strong>Claude Code</strong></summary>
+
+```sh
+claude plugin marketplace add ./dist/claude-code
+claude plugin install awesome-tdx-finance-toolbox@tdx-toolbox
+```
+
+</details>
+<details>
+<summary><strong>DeepSeek Harness (DSH)</strong></summary>
+
+```sh
+dsh plugin --profile web add "$PWD/dist/dsh-tdx-finance-toolbox-1.0.0.tgz"
+```
+
+For a headless session, use `--profile headless`.
+
+</details>
+<details>
+<summary><strong>Antigravity CLI</strong></summary>
+
+```sh
+agy plugin install ./dist/antigravity/plugins/awesome-tdx-finance-toolbox
+```
+
+</details>
+<details>
+<summary><strong>OpenClaw</strong></summary>
+
+Install the project's Node dependencies with `npm ci`, then link the checkout.
+
+```sh
+openclaw plugins install . --link
+openclaw plugins inspect tdx-finance-mcp
+```
+
+</details>
+<details>
+<summary><strong>Other MCP clients or a single skill</strong></summary>
+
+For a client with an `mcpServers` configuration, install dependencies with `npm ci` in the checkout, then point the client at the stdio entry. Replace the path with your absolute path. On Windows you can use forward slashes, for example `C:/projects/awesome-tdx-finance-toolbox/mcp-stdio.mjs`.
 
 ```json
 {
@@ -44,35 +91,59 @@ Configure your MCP client to start **node** with the absolute path to **mcp-stdi
 }
 ```
 
-Start a session and ask **“List the major indices in the local TDX catalog.”** The assistant should call `tdx_index_list` with `{}`. The bundled snapshot contains 100 entries and works without a TDX token. The server reads protocol messages from stdin and writes diagnostic logs to stderr.
+For a standalone installation, run `npm install --global ./dist/tdx-tdx-finance-mcp-1.0.0.tgz` and configure the client to launch `tdx-finance-mcp`. To add an individual skill, copy its entire folder from `dist/skills/` into your host's skills directory. Skills that query TDX also need the MCP server connected.
 
-For a route that requires authorization, supply your TDX data-service token in the server process environment. The stdio entry reads `TDX_API_TOKEN` first and falls back to `TDX_API_KEY`. Try **“What is the main business of Ping An Bank (000001)?”** The F10 company overview uses `tdx_api_data` with the following arguments. Keep security codes as strings to preserve leading zeroes. [Company information skill](skills/tdx-company-info/SKILL.md)
+</details>
+
+**Check the connection.** Open a new session and try the index question above. The tool should report 50 matches from the 100-index catalog, and the assistant can show the first three. No TDX token is needed for this check. [Host verification guide](tests/hosts/README.md)
+
+## Research skills
+
+| Ask your assistant | Skill |
+| --- | --- |
+| “What is Ping An Bank's main business? Its Shenzhen stock code is 000001.” | [Company profile](skills/tdx-company-info/SKILL.md) |
+| “Show me the latest available cash flow statement for Kweichow Moutai (600519).” | [Financial statements](skills/tdx-financials/SKILL.md) |
+| “Using five-minute bars, how did volume change during today's session for 601600?” | [Intraday tracking](skills/tdx-intraday-tracking/SKILL.md) |
+
+<details>
+<summary>See the F10 tool call behind the company profile</summary>
+
+The company profile skill requests the business overview through `tdx_api_data`. The stock code is a string to preserve its leading zeros.
 
 ```json
 {"entry":"TdxSharePCCW.tdxf10_gg_zxts","code":"000001","fixedTag":"gsgy"}
 ```
 
-## Use OpenClaw and the skills
+</details>
 
-With the dependencies installed, link the checkout from its root using `openclaw plugins install . --link`. Configure the `tdx-finance-mcp` plugin's `tdxApiToken` setting for live queries. The runtime also reads `TDX_API_KEY` as a fallback. Use `openclaw plugins inspect tdx-finance-mcp` to check the registration. The bundled `install.sh` and `install.ps1` use the local checkout. OpenClaw may ask for confirmation of local installation and declared capabilities. [OpenClaw plugin CLI](https://docs.openclaw.ai/cli/plugins)
+The catalog includes Chinese trigger phrases, tool dependencies and workflows for all 48 skills. Scripted strategies such as OBV/MA and first-to-second limit-up screening have additional Python requirements. Their local TQ modes also need a running Windows TDX terminal. [Browse the skill catalog](SKILLS.md)
 
-Skills live in `skills/<directory>/`. When installing a skill separately into your host's skills directory, copy the whole folder so its scripts and reference files travel with it. MCP registration exposes the tools. Skill discovery is a separate host setup step. For example, the intraday tracking skill includes a Node.js indicator script, and some OBV/MA and first-to-second limit-up strategy modes require Python or a local Windows TDX terminal. [Skill catalog and trigger examples](SKILLS.md)
+## Tool reference
 
-## Data tools
+| Tool | What you can look up |
+| --- | --- |
+| `tdx_lookup_stock` | Securities and market codes matching a name or alias |
+| `tdx_quotes` | Quote snapshots, price changes and five levels of order-book depth |
+| `tdx_kline` | Historical OHLC bars, with period and price-adjustment options |
+| `tdx_api_data` | F10 company profiles, financials, shareholders, dividends and trading activity |
+| `tdx_screener` | Securities matching a natural-language screen |
+| `tdx_indicator_select` | Financial indicators matching a query |
+| `tdx_index_list` | **Offline** · 100 major indices, filterable by group |
+| `tdx_industry_list` | **Offline** · 503 industry groups across three levels |
 
-| Tool | What it returns | Data source |
-|---|---|---|
-| `tdx_api_data` | F10 company profiles, financials, shareholders, dividends, trading activity and other routed datasets | TDX gateway |
-| `tdx_quotes` | Quote snapshot, price changes and five-level order book | TDX gateway |
-| `tdx_kline` | Historical price bars across periods, with adjustment options | TDX gateway |
-| `tdx_lookup_stock` | Security codes and markets matching a name or alias | TDX entity search |
-| `tdx_screener` | Securities matching a natural-language screen | TDX gateway |
-| `tdx_indicator_select` | Financial indicators matching a query | TDX gateway |
-| `tdx_index_list` | Snapshot of 100 major indices | Bundled catalog |
-| `tdx_industry_list` | Snapshot of 503 industry groups across three levels | Bundled catalog |
-
-To check argument forwarding, call `tdx_index_list` first with `{}` and then with `{"group":"宽基规模"}`. The current snapshot returns 100 and 50 rows respectively. For live requests, check the market code, F10 route and upstream response when a lookup returns no rows. [API and data dictionary](references/tdx-finance-mcp-接口与数据字典.md) · [F10 route catalog](references/F10-catalog.md)
+The two offline tools use bundled snapshots. The other six query TDX over the network. Try a live query anonymously first. If a route requires a credential, set `TDX_API_TOKEN` in the stdio server's environment (`TDX_API_KEY` is the fallback). OpenClaw reads the plugin setting `tdxApiToken` or the environment variable `TDX_API_KEY`. [API and data dictionary](references/tdx-finance-mcp-接口与数据字典.md) · [F10 route catalog](references/F10-catalog.md)
 
 ## Development
 
-Run `npm run check` and `npm test` for syntax and offline contract tests. After building, run `npm run test:packages` to verify tool calls from installed artifacts. The live probe `node tests/run-tests.mjs` contacts TDX and writes reports under `tests/`. [Test guide](tests/README.md) · [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+After `npm ci`, run the offline checks from the repository root.
+
+```sh
+npm run check
+npm test
+npm run build
+npm run test:packages
+```
+
+The package tests start the server from installed artifacts. For live upstream checks, `node tests/run-tests.mjs` contacts TDX and writes reports under `tests/`. [Test guide](tests/README.md) · [Architecture](docs/architecture.md) · [Contributor guide](AGENTS.md)
+
+The toolbox starts at **1.0.0**. If you have a legacy 3.x installation, explicitly install the 1.0.0 artifact for your host. The MCP service ID remains `tdx-finance-mcp`. [Versioning and migration](docs/versioning.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
