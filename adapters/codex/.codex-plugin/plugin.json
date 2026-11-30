@@ -1,0 +1,12 @@
+{
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "TDX Finance Toolbox",
+    "shortDescription": "Tongdaxin data and A-share research skills",
+    "category": "Finance",
+    "capabilities": ["Read"],
+    "defaultPrompt": ["查一下平安银行（000001）的公司概要"]
+  }
+}

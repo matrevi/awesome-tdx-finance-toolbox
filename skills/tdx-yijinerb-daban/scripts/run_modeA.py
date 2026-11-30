@@ -1,9 +1,8 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """一进二打板 · 模式A（盘后建监测池）· 本地通道版
 运行：py -3.13 run_modeA.py [--top=20]
 产出：modeA-pool.json / modeA-features.csv / modeA-result.md（+ 归档 history/<日期>/）
 前置：通达信 TQ 终端已启动。数据日=最近交易日。"""
-import json
 import os
 import re
 import sys
@@ -13,6 +12,7 @@ from scoring import (FEATURE_COLS, GATE_DT, GATE_POOL_GAP, aggregate, close_bid_
                      deduce_board_type, fmt_yi, fresh_first_board_check, lianban_from_closes, norm_zt_time, num,
                      pct_str, quality_score, regime_label, to_feature_csv, tradable)
 import common
+from state_paths import output_path, write_pool_json
 
 TOP = 20
 for a in sys.argv[1:]:
@@ -24,7 +24,7 @@ HIST = None
 
 def ensure_hist(date_key):
     global HIST
-    d = os.path.join("history", date_key)
+    d = output_path("history", date_key)
     try:
         os.makedirs(d, exist_ok=True)
         HIST = d
@@ -33,7 +33,9 @@ def ensure_hist(date_key):
 
 
 def write_both(name, content):
-    with open(name, "w", encoding="utf-8") as f:
+    path = output_path(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
         f.write(content)
     if HIST:
         try:
@@ -135,7 +137,10 @@ def main():
             "regimeZtCount": len(zt_codes), "poolCount": len(pool), "scriptVersion": "3.3.3-local",
             "endpoint": "local-tqcenter", "themeSource": "concept-approx", "zdtAvailable": not zdt_warn,
             "fdjeFilled": n_fill, "regime": rg, "regimeLabel": regime_label(rg.get("dtCount"))}
-    write_both("modeA-pool.json", json.dumps({**meta, "pool": pool}, ensure_ascii=False, indent=2))
+    payload = {**meta, "pool": pool}
+    write_pool_json(output_path("modeA-pool.json"), payload)
+    if HIST:
+        write_pool_json(HIST / "modeA-pool.json", payload)
     write_both("modeA-features.csv", to_feature_csv(pool))
 
     f1 = lambda v: "N/A" if v is None else f"{v:.1f}"

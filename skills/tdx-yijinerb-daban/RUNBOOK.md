@@ -5,21 +5,24 @@
 
 ## 0. 一次性准备
 
-- 本机通达信终端（TQ 版）已启动；tqcenter 位于 `D:\new_tdx_mock\PYPlugins\sys`（脚本已内置该路径）。
-- Python 3.13（`py -3.13`），依赖 pandas（tqcenter 自带调用）。
+- Windows 上启动通达信 TQ 终端。
+- 使用该终端支持的 Python 和 tqcenter 依赖（如 pandas）。以下示例使用 Python 3.13。
+- 将 `TDX_TQ_PATH` 指向实际含 `tqcenter` 的目录。
+- 将 `TDX_STRATEGY_OUTPUT_DIR` 指向可写目录。默认输出目录为 `~/.tdx-finance/tdx-yijinerb-daban/`，升级时可指向旧历史所在目录。
 - 无需 token、无需访问云端服务。
-- 可选自检（离线，不联网不连终端）：`py -3.13 scripts/test_scoring.py` → 应 **44/44 全过**。
+- 可选自检（离线，不联网不连终端）：`py -3.13 "$skillDir/scripts/test_scoring.py"` → 应 **60/60 全过**。
 
 ---
+
+示例中的 `$skillDir` 是当前 RUNBOOK.md 的安装目录。可从任意工作目录运行。
 
 ## 1. 每个交易日 · 盘后建池（必做，约 15:00 后）
 
 ```powershell
-cd D:\CC-WORKSPACE\tdx-local\.claude\skills\daban-yijinerb
-py -3.13 scripts\run_modeA.py
+py -3.13 "$skillDir/scripts/run_modeA.py"
 ```
 
-产出（当前目录 + 自动归档 `history/<日期>/`）：
+产出（输出目录 + 自动归档 `history/<日期>/`）：
 - `modeA-features.csv` —— 当日首板**全量特征**（40 列，分析主料）
 - `modeA-pool.json` —— 全量字段（供次日模式B 读取）
 - `modeA-result.md` —— 人读监测池表
@@ -32,7 +35,7 @@ py -3.13 scripts\run_modeA.py
 ## 2. 次日 9:25–9:29 · 竞价定夺（可选，想采集竞价特征就做）
 
 ```powershell
-py -3.13 scripts\run_modeB.py
+py -3.13 "$skillDir/scripts/run_modeB.py"
 ```
 
 产出：`modeB-features.csv`（高开/委比/竞价分/身位/可成交性/是否首选）+ `modeB-data.json` + `modeB-result.md`。
@@ -44,10 +47,12 @@ py -3.13 scripts\run_modeB.py
 ## 3. 攒够 ≥5 个交易日后 · 回测出分析主表
 
 ```powershell
-py -3.13 scripts\backtest.py
+py -3.13 "$skillDir/scripts/backtest.py"
 ```
 
-产出（当前目录）：
+默认目录和工作目录都存在历史时，回测按日期合并两边的监测池，同日优先读取默认目录中的文件。设置 `TDX_STRATEGY_OUTPUT_DIR` 时，从该目录读取历史。
+
+产出（输出目录）：
 - **`backtest-samples.csv`** ← **分析主表**：每只首板的全部特征 + `T+1/T+2/T+3` 三日走势 + 真实持仓收益
 - `backtest-report.md` ← 人读统计（各特征分档成功率 + **T+1 制度下真实持仓收益**段）
 - `backtest-samples.json`
@@ -78,7 +83,7 @@ py -3.13 scripts\backtest.py
 | ZDT 明细字段全 0 | 数据日缓存被清（多见于长假后首个盘后前）——当日盘后再跑即可。 |
 | 回测样本少 / 很多 `t2_pending` | 数据日不够或临近今天，多攒几日再跑。 |
 | `UnicodeEncodeError` | 脚本已内置 UTF-8 包装；若自行内联 `py -e` 中文报错，用脚本文件。 |
-| 换机器 | 修改 `scripts/common.py` 顶部 `TQ_PATH` 指向新终端的 `PYPlugins\sys`；`history/` 数据留本地不受影响。 |
+| 换机器 | 将 `TDX_TQ_PATH` 指向新终端中含 `tqcenter` 的目录，并将 `TDX_STRATEGY_OUTPUT_DIR` 指向原数据目录。 |
 
 ---
 
@@ -86,13 +91,15 @@ py -3.13 scripts\backtest.py
 
 ```powershell
 # 盘后（每日）
-py -3.13 scripts\run_modeA.py
+py -3.13 "$skillDir/scripts/run_modeA.py"
 # 竞价窗口 9:25–9:29（可选）
-py -3.13 scripts\run_modeB.py
+py -3.13 "$skillDir/scripts/run_modeB.py"
 # 一周后回测
-py -3.13 scripts\backtest.py
+py -3.13 "$skillDir/scripts/backtest.py"
 # 离线自检（不联网）
-py -3.13 scripts\test_scoring.py
+py -3.13 "$skillDir/scripts/test_scoring.py"
 ```
 
-> 与云端原版（mjs + token）完全兼容：输出文件名/列名一致，`history/` 可跨通道拼接；原目录 `D:\CC-WORKSPACE\TDX-LOCAL\tdx-daban-yijinerb-PS-SKILL` 保留未动。
+> 云端模式 A 的输出文件名和字段与本地模式 A 一致，模式 B 可读取同一目录里的监测池。
+
+Windows 上运行独立的市场环境研究脚本时，未设置 `TDX_STRATEGY_OUTPUT_DIR` 且新目录无对应数据才读取旧 `%TEMP%` 中的研究文件。新生成的日 K 缓存和研究数据仍写入输出目录。

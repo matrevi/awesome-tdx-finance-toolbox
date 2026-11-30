@@ -1,4 +1,4 @@
-# TDX Finance MCP Plugin — 技能清单 (Skills Reference)
+# awesome-tdx-finance-toolbox 技能清单
 
 > **来源**: 基于 TdxClaw 官方 `tdx-skills-desc.json` (v2026.4.28)  
 > **技能总数**: 48 个  
@@ -10,7 +10,7 @@
 
 ### 如何触发技能
 
-在 OpenClaw 对话中，**直接用自然语言提问**，AI 会自动选择最匹配的 Skill：
+在已启用随包技能的宿主中，可直接用中文提问。技能目录名和 frontmatter 中的 name 是同一个 ID，中文名称和触发语保留在技能描述内，OpenClaw 仍可据此匹配自然语言请求。
 
 ```
 用户: "查一下000001平安银行的基本信息"
@@ -28,7 +28,7 @@
 | 层 | 作用 | 本插件中的位置 |
 |-----|------|---------------|
 | **Skill（技能）** | 告诉 AI **何时用、怎么用、用什么参数** | `skills/tdx-*/` 目录 |
-| **Tool（工具）** | **实际执行** API 调用，获取数据 | `index.js` 中注册的 6 个函数 |
+| **Tool（工具）** | **实际执行** API 调用，获取数据 | 由 [共享工具注册表](src/tools/index.js) 提供，宿主通过插件适配器或 stdio 服务调用 |
 
 ---
 
@@ -120,11 +120,18 @@
 | 45 | `tdx-wxd-etf` | 问小达选ETF | 自然语言筛选ETF（必须使用） |
 | 46 | `tdx-wxd-jj` | 问小达选基金 | 自然语言筛选基金（必须使用） |
 
+### 量价与短线策略（2个）
+
+| # | 技能ID | 名称 | 一句话说明 |
+|---|--------|------|-----------|
+| 47 | `tdx-yijinerb-daban` | 一进二量化打板 | 盘后筛选首板监测池，次日结合竞价数据定夺 |
+| 48 | `tdx-obv-ma-strategy` | OBV+MA 量价共振 | 个股诊断、量价共振选股、持仓择时 |
+
 ---
 
 ## 💬 使用提示词速查
 
-以下是可以**直接复制粘贴到 OpenClaw 对话中**的提示词示例。
+以下是可以**直接复制到已安装技能的宿主对话中**的提示词示例。
 
 ### 📈 行情与市场类
 
@@ -523,7 +530,7 @@
 | 财务报表/利润/营收 | `tdx-financials` |
 | 研报/评级/目标价/一致预期 | `tdx-report-rating` / `tdx-fsxypmsb` |
 | 产业链/上游下游/受益 | `tdx-industry-chain` / `tdx-industry-chain-mapping` |
-| 选股/筛选/找股票 | `tdx-wxd-a` / `tdx-screener` |
+| 选股/筛选/找股票 | `tdx-wxd-a`（调用 `tdx_screener`） |
 | 北向资金/外资/南下 | `tdx-bxzjxw` |
 | 仓位/加仓/减仓/止损 | `tdx-position-decision` / `tdx-trade-plan` |
 | 能不能买/值不值得/质地 | `tdx-ggwdzk` / `tdx-gszddf` / `tdx-ggtzljyj` |
@@ -545,13 +552,28 @@
 
 ---
 
-## tdx-yijinerb-daban — 一进二量化打板（本地 tqcenter 通道）
+## tdx-yijinerb-daban — 一进二量化打板
 
 - **触发**: 用户提到 一进二 / 首板进二板 / 昨日涨停今天打 / 连板打板 / 盘后选监测股 / 次日重点监测 / 首板池
 - **通道**: 本地通达信终端（tqcenter 直连，脚本 `scripts/run_modeA.py` / `run_modeB.py` / `backtest.py`），需终端已启动、`TDX_TQ_PATH` 指向 tqcenter 插件
 - **模式A 盘后**: B007 全A涨停 → 日K验证首板 → 封板质量/题材身位评分 → 次日监测池；**模式B 竞价**: 9:25-9:29 窗口逐只竞价定夺，市场闸门（盘后跌停≥8 或 池均高开≤1.3%）自动停做
 
-## tdx-obv-ma-strategy — OBV+MA 量价共振策略（本地 tqcenter 通道）
+## tdx-obv-ma-strategy — OBV+MA 量价共振策略
 
 - **触发**: 用户要用 OBV/能量潮/量价关系配合均线做分析选股，找「量价共振」「量价背离」「放量突破」的票，或对个股做量价体检、买卖点与止损位
 - **通道**: 本地通达信终端（tqcenter 直连，脚本 `scripts/obv_ma_scan.py`，`--universe 5` 全A / `--codes` 个股 / `--sector` 板块指数），四维打分四象限，选股一律带 `--min-amount 1` 流动性门槛
+
+
+## 脚本运行环境
+
+按当前技能实际安装位置解析随包脚本、规则和模板路径。
+
+| 技能与模式 | 运行依赖 |
+|---|---|
+| [盘中跟踪](skills/tdx-intraday-tracking/SKILL.md) | 随包指标脚本使用 Node.js 22.16.0 或更高版本，读取行情数据文件或标准输入。 |
+| [OBV+MA](skills/tdx-obv-ma-strategy/SKILL.md) 云端个股与清单扫描 | Python 3.9 或更高版本的标准库。可匿名尝试，受限接口需为脚本进程提供有效的 `TDX_API_TOKEN` 或 `TDX_API_KEY`。可用 `--out` 将结果保存为 CSV。 |
+| OBV+MA 本地诊断、全市场选股和一进二本地模式 | Windows 上运行的通达信 TQ 终端、兼容 Python 及 tqcenter 的依赖。通过 `TDX_TQ_PATH` 指定含 tqcenter 的实际目录。 |
+| [一进二](skills/tdx-yijinerb-daban/SKILL.md) 云端模式 A | Python 3.9 或更高版本的标准库。可匿名尝试，受限接口需 TDX Token。模式 B 与回测仍使用 Windows 本地 TQ 通道。 |
+| [通达信 TQ](skills/tdx-quant/SKILL.md) | Windows 本地 TQ 终端和兼容 Python。部分示例另需 pandas、NumPy 或 vectorbt。 |
+
+一进二的本地与云端模式 A 共用输出及历史格式。默认数据目录为 `~/.tdx-finance/tdx-yijinerb-daban/`。可通过 `TDX_STRATEGY_OUTPUT_DIR` 指定可写目录，升级后可将其指向旧输出目录继续使用已有数据。

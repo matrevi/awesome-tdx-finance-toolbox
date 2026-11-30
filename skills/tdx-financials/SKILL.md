@@ -1,9 +1,11 @@
-﻿---
-name: 查询财务分析数据
-description: 使用 `tdx_api_data` 查询财务分析数据，优先依赖 `entry + 选择参数` 自动推导结构化结果。
+---
+name: tdx-financials
+description: 查询财务分析数据。使用 `tdx_api_data` 查询财务分析数据，优先依赖 `entry + 选择参数` 自动推导结构化结果。
 ---
 
 # TDX Financials
+
+中文名称：查询财务分析数据。
 
 ## 何时使用
 

@@ -1,7 +1,7 @@
 # TDX Finance MCP · 接口与数据字典
 
 > 面向 A 股行情分析与投资研究，完整梳理插件对外的**数据接口（工具/函数）**、**入参签名**与**可获取的数据内容**。
-> 版本 3.4.2 ｜ 工具 8 个（6 联网 + 2 本地固化清单） ｜ 服务器 2 个 ｜ F10 数据路由 73 条（29 个上游 entry）。
+> 数据基线版本 3.4.2 ｜ 工具 8 个（6 联网 + 2 本地固化清单） ｜ 服务器 2 个 ｜ F10 数据路由 73 条（29 个上游 entry）。
 > 配套：`MCP-data-manifest.md`（服务总表）、`F10-catalog.md`（F10 明细）、`MCP-data-topology.svg`（拓扑图）。
 
 ---
@@ -12,9 +12,10 @@
 |---|---|
 | 数据来源 | 通达信（TDX）金融数据服务 |
 | 服务器数 | 2（S1 主数据网关；S2 RAG 代码检索） |
-| 工具（函数）数 | 6：`tdx_quotes`、`tdx_kline`、`tdx_lookup_stock`、`tdx_screener`、`tdx_indicator_select`、`tdx_api_data` |
+| 工具 | 6 个联网工具与 2 个离线目录工具（`tdx_index_list` 和 `tdx_industry_list`） |
+| 当前实现 | [工具注册表](../src/tools/index.js)和 [F10 路由](../src/tdx/f10/routes/registry.js)由 [OpenClaw 适配器](../adapters/openclaw/index.js)与 [stdio 服务](../src/mcp/stdio.mjs)共用 |
 | 覆盖数据面 | 实时行情 · K线 · 代码检索 · 智能选股 · 指标查询 · F10 全量基本面（公司/股本股东/财务/估值/分红/交易资金/题材行业板块） |
-| 鉴权 | HTTP header `token:<tdxApiToken>`，未配置时回退环境变量 `TDX_API_KEY` |
+| 鉴权 | 支持匿名请求。受限接口使用 HTTP header `token`，配置方式见文末 |
 
 ### 服务器
 
@@ -273,8 +274,8 @@
 ---
 
 ## 五、注意事项
-1. **鉴权**：需在插件配置 `tdxApiToken` 或环境变量 `TDX_API_KEY`。
-2. **代码/市场号匹配**：`code` 与 `setcode` 必须对应；先用 `lookup_stock` 消歧。
+1. **鉴权**：支持匿名请求。受限接口可在 OpenClaw 插件中配置 `tdxApiToken`，或为进程设置 `TDX_API_KEY`（stdio 也接受 `TDX_API_TOKEN`）。
+2. **代码/市场号匹配**：`code` 与 `setcode` 必须对应；先用 `tdx_lookup_stock` 消歧。
 3. **partial 路由**：判别值未在表中列出时，需显式传 `mode` + `params`。
-4. **连通性自检**：`node test/probe-f10.mjs`（需 `TDX_API_KEY`）逐条核验 72 路由，生成 `test/f10-catalog-report.md`。
+4. **连通性自检**：`node tests/probe-f10.mjs`（按上游鉴权要求设置 `TDX_API_KEY` 或 `TDX_API_TOKEN`）逐条核验 73 路由，生成 `tests/f10-catalog-report.md`。
 5. **网络**：数据服务器为 `tdxhub.icfqs.com:7615`，插件须运行在能访问该端点的本机环境。

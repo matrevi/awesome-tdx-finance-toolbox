@@ -1,9 +1,11 @@
-﻿---
-name: 查询股票事件信息
-description: 使用 `tdx_api_data` 查询股票事件信息；优先使用已纳入自动映射的查询类型，对参数无法自动区分的类型保留显式调用。
+---
+name: tdx-stock-events
+description: 查询股票事件信息。使用 `tdx_api_data` 查询股票事件信息；优先使用已纳入自动映射的查询类型，对参数无法自动区分的类型保留显式调用。
 ---
 
 # TDX Stock Events
+
+中文名称：查询股票事件信息。
 
 ## 何时使用
 

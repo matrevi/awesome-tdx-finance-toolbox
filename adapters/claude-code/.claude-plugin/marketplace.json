@@ -1,0 +1,11 @@
+{
+  "name": "tdx-toolbox",
+  "owner": { "name": "TDX Team" },
+  "plugins": [
+    {
+      "name": "awesome-tdx-finance-toolbox",
+      "source": "./plugins/awesome-tdx-finance-toolbox",
+      "category": "finance"
+    }
+  ]
+}

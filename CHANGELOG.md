@@ -1,6 +1,20 @@
 # Changelog
 
-本文件记录 TDX Finance MCP Plugin 的版本变更。
+## 1.0.0 — First multi-host toolbox build
+
+The `awesome-tdx-finance-toolbox` release line starts at 1.0.0. The shared npm package name, MCP service ID and existing tool names carry over from the predecessor. [Versioning and migration](docs/versioning.md)
+
+- Added local plugin builds for Codex, Claude Code, DeepSeek Harness and Antigravity CLI. The independent npm MCP executable and existing OpenClaw entry use the same eight-tool factory.
+- Fixed index-group and industry filters through OpenClaw and stdio. Restored the stdio entry in the npm package; local tools and plugin registration work without a TDX token.
+- Aligned all 48 skill IDs with their directories and kept their Chinese discovery text. Packaged scripts and references travel with their skill.
+- Added offline contract and installed-package tests. Live upstream probes and their historical reports are now under `tests/`.
+
+
+---
+
+# Legacy history / 旧仓库历史
+
+以下记录来自旧仓库 TDX Finance MCP Plugin，保留原版本号和当时的文件路径。
 
 ## [3.4.2] — 2026-10-24 · quotes/kline 数字传参健壮性修复
 

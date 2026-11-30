@@ -1,6 +1,6 @@
 ---
 name: tdx-obv-ma-strategy
-description: OBV + MA 量价共振策略——个股诊断、全市场选股、持仓择时。当用户要用 OBV/能量潮/量价关系配合均线做分析选股，要找「量价共振」「量价背离」「顶背离/底背离」「放量突破」「缩量上涨」的票，或要对某只票做量价体检、给买卖点和止损位时使用。基于本地通达信 tqcenter，需终端已启动。不负责纯基本面筛选、涨停板/龙虎榜数据、真实下单。
+description: OBV + MA 量价共振策略——个股诊断、全市场选股、持仓择时。当用户要用 OBV/能量潮/量价关系配合均线做分析选股，要找「量价共振」「量价背离」「顶背离/底背离」「放量突破」「缩量上涨」的票，或要对某只票做量价体检、给买卖点和止损位时使用。支持云端个股和清单扫描，以及 Windows 通达信 TQ 本地终端扫描。不负责纯基本面筛选、涨停板/龙虎榜数据、真实下单。
 ---
 
 # OBV + MA 量价共振策略
@@ -10,20 +10,20 @@ description: OBV + MA 量价共振策略——个股诊断、全市场选股、�
 
 ## 先决条件
 
-通达信终端必须在跑。不确定就先 `tdx_status` → 必要时 `tdx_connect`。
-扫描脚本直连 tqcenter（不走 MCP），所以**全市场扫描不占对话上下文**。
+本地通道需要正在运行的 Windows 通达信 TQ 终端，以及该终端支持的 Python 版本和 tqcenter 依赖（如 pandas，由终端版本决定）。将 `TDX_TQ_PATH` 指向实际含 `tqcenter` 的目录（例如 `PYPlugins/sys` 或 `PYPlugins/user`），或在 Python 中预先配置导入路径。全市场扫描由脚本直接调用 tqcenter。
+
+以当前 SKILL.md 所在目录的绝对路径替换示例中的 `/path/to/skill-dir`。本地示例使用 Windows Python 启动器 `py -3.13`，请按终端支持的版本选择解释器。结果默认输出到终端，传 `--out` 可把 CSV 保存到指定的可写位置。
 
 ## 云端通道（无需本地终端，供任意 agent 使用）
 
-`--channel cloud` 走 tdxhub TQLEX 后端（与 tdx-finance-mcp 插件同源），只需 token
-（环境变量 `TDX_API_TOKEN`/`TDX_API_KEY`，或向上查找 `.mcp.json` 自动读取）。
+`--channel cloud` 走 tdxhub TQLEX 后端（与 tdx-finance-mcp 插件同源），使用 Python 3.9 或更高版本的标准库。云端通道支持匿名尝试。若上游要求鉴权，将有效的 `TDX_API_TOKEN`（或 `TDX_API_KEY`）传给脚本进程。旧配置也支持向上查找 `.mcp.json` 中的 `tdx-finance-mcp.env.TDX_API_TOKEN`。Windows 上可用 `py -3.13` 替换 `python3`。
 OBV/MAOBV/MA 由 PBFXT 日K本地复算（与 Volume 同源自算，量纲自动对齐，无需 --sector）。
 
 ```
-# 个股诊断（其他 agent 只要有 tdx-finance-mcp token 即可运行）
-py -3.13 scripts/obv_ma_scan.py --channel cloud --codes 600519.SH --json
+# 个股诊断（可匿名尝试，上游要求鉴权时配置 Token）
+python3 "/path/to/skill-dir/scripts/obv_ma_scan.py" --channel cloud --codes 600519.SH --json
 # 批量（清单外置：每行一个代码）
-py -3.13 scripts/obv_ma_scan.py --channel cloud --codes-file list.txt --min-score 85 --out out.csv
+python3 "/path/to/skill-dir/scripts/obv_ma_scan.py" --channel cloud --codes-file list.txt --min-score 85 --out "/path/to/writable/out.csv"
 ```
 
 限制：cloud 不支持 `--universe`（云端无股票池接口）——全市场扫描仍需 local；
@@ -41,7 +41,7 @@ py -3.13 scripts/obv_ma_scan.py --channel cloud --codes-file list.txt --min-scor
 ### 模式一：个股诊断
 
 ```
-py -3.13 <skill>/scripts/obv_ma_scan.py --codes 600674.SH,000001.SZ --json
+py -3.13 "/path/to/skill-dir/scripts/obv_ma_scan.py" --codes 600674.SH,000001.SZ --json
 ```
 
 拿到 JSON 后按 `references/scoring.md` 的输出模板写诊断。**必须解释分数，不能只报数**：
@@ -51,21 +51,20 @@ py -3.13 <skill>/scripts/obv_ma_scan.py --codes 600674.SH,000001.SZ --json
 
 ```
 # 沪深300 里的强共振
-py -3.13 <skill>/scripts/obv_ma_scan.py --universe 23 --min-score 90 --no-topdiv --top 20
+py -3.13 "/path/to/skill-dir/scripts/obv_ma_scan.py" --universe 23 --min-score 90 --no-topdiv --top 20
 
 # 全A，只要双多共振，结果落盘
-py -3.13 <skill>/scripts/obv_ma_scan.py --universe 5 --min-score 85 --quadrant 双多共振 \
-    --no-topdiv --min-amount 1 --out D:\cc-workspace\tdx-local\obv_ma_scan.csv --top 30
+py -3.13 "/path/to/skill-dir/scripts/obv_ma_scan.py" --universe 5 --min-score 85 --quadrant 双多共振 --no-topdiv --min-amount 1 --out "/path/to/writable/obv_ma_scan.csv" --top 30
 
 # 潜伏底背离（价弱量强，左侧）
-py -3.13 <skill>/scripts/obv_ma_scan.py --universe 5 --quadrant 价弱量强 --min-amount 1 --top 30
+py -3.13 "/path/to/skill-dir/scripts/obv_ma_scan.py" --universe 5 --quadrant 价弱量强 --min-amount 1 --top 30
 ```
 
 **选股模式一律带 `--min-amount 1`**（20 日均额下限，亿元）。薄票的 OBV 回撤天数噪音大，
 一笔大单就能动好几天的量；全A 均额中位数才 1.19 亿，不滤会有大半是流动性陷阱。
 
 池子编码：`5` 全A · `50` 沪深A · `23` 沪深300 · `24` 中证500 · `51` 创业板 · `52` 科创板 · `0` 自选股 · `1` 持仓股。
-完整清单 `tdx_list_enums(group='stock_list_category')`。
+完整清单可在本地终端中查看。
 
 **阈值定标**：`--min-score` 不是绝对标准，取决于行情冷暖。牛市里全A 能有上千只 ≥80，
 这时要提到 90 才够挑。先不带阈值跑一遍看分布，再定线——**别把宽市场的 80 分当成强信号报给用户**。
@@ -84,7 +83,7 @@ py -3.13 <skill>/scripts/obv_ma_scan.py --universe 5 --quadrant 价弱量强 --m
 
 ST 标的默认已剔除（`--include-st` 可保留）。
 
-选出来的票可以写回终端自定义板块：`tdx_create_sector` + `tdx_send_user_block`。
+可用导出的 CSV 在终端中整理自定义板块。
 
 ### 模式三：择时信号
 

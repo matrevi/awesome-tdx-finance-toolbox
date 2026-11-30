@@ -1,0 +1,3 @@
+- insert:
+    - id: tdx-native-smoke
+      name: './dsh-smoke.mjs'

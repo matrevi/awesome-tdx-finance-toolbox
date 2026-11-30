@@ -7,31 +7,20 @@
 import csv
 import json
 import os
-import re
 import sys
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scoring import (FEATURE_COLS, OUTCOME_COLS, B, aggregate, derive_window)
 import common
+from state_paths import history_pools, output_path
 
 
 def main():
     common.init_tq()
-    if not os.path.isdir("history"):
-        print("没有 history/ 目录，先跑几天 run_modeA.py 累积数据。")
-        sys.exit(1)
-    days = sorted(d for d in os.listdir("history") if re.match(r"^\d{8}$", d))
-    if not days:
-        print("history/ 下没有 YYYYMMDD 数据日，先跑 run_modeA.py。")
-        sys.exit(1)
-
     # 收集全部样本 (day, stock)；先汇总 codes 批量拉日K
     jobs = []
-    for day in days:
-        pf = os.path.join("history", day, "modeA-pool.json")
-        if not os.path.exists(pf):
-            continue
+    for day, pf in history_pools():
         with open(pf, encoding="utf-8") as f:
             pool = json.load(f).get("pool") or []
         print(f"回测 {day}：{len(pool)} 只首板...")
@@ -115,17 +104,18 @@ def main():
         out.append("## T+1 制度下真实持仓收益\n> 暂无 T+2 已发生样本（多为最近数据日，次日尚未产生）。累积几日后重跑即可。\n")
 
     # CSV 导出（与原版列序一致）
+    output_path().mkdir(parents=True, exist_ok=True)
     csv_cols = ["day"] + [c for c in FEATURE_COLS if c != "dataDate"] + OUTCOME_COLS
-    with open("backtest-samples.csv", "w", encoding="utf-8-sig", newline="") as f:
+    with open(output_path("backtest-samples.csv"), "w", encoding="utf-8-sig", newline="") as f:
         wtr = csv.writer(f)
         wtr.writerow(csv_cols)
         for r in records:
             wtr.writerow([("" if r.get(col) is None else r.get(col)) for col in csv_cols])
 
     md = "\n".join(out) + "\n"
-    with open("backtest-report.md", "w", encoding="utf-8") as f:
+    with open(output_path("backtest-report.md"), "w", encoding="utf-8") as f:
         f.write(md)
-    with open("backtest-samples.json", "w", encoding="utf-8") as f:
+    with open(output_path("backtest-samples.json"), "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
     print(md)
     print("[已写出] backtest-report.md、backtest-samples.json、backtest-samples.csv")

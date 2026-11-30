@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """一进二打板 · 模式A（盘后建监测池）· 云端通道版（tdx-finance-mcp 同源，无需本地终端）。
 
-运行：py -3.13 run_modeA_cloud.py [--top=20]
+运行：python3 run_modeA_cloud.py [--top=20]
 数据源（全部 TQLEX 后端，token 同 .mcp.json / TDX_API_TOKEN 环境变量）：
   - 涨停池+封板明细+涨停原因：tdx_screener 同源路由 JNLPSE:wendaQuery（"涨停"，翻页）
     ——自带 首封时间/开板次数/封单额/最大封单额/封成比/板型/几天几板/涨停原因，字段比本地 ZDT 全
@@ -9,26 +9,29 @@
   - 流通市值（封流比）：TdxShare.PBHQInfo（ExtInfo.ZSZ×LTGB/ZGB）
 产出：modeA-pool.json / modeA-features.csv / modeA-result.md（同构本地版，modeB 可读）
 差异：市场环境仅 涨停/跌停 家数（云端无全A截面），regime 其余项 N/A；闸门 GATE_DT 照用。"""
-import io
+import argparse
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scoring import (GATE_DT, GATE_POOL_GAP, deduce_board_type, fmt_yi, fresh_first_board_check,
                      lianban_from_closes, norm_zt_time, num, pct_str, quality_score,
                      regime_label, to_feature_csv, tradable)
 
+from state_paths import output_path, write_pool_json
+
 ENDPOINT = "http://tdxhub.icfqs.com:7615/TQLEX"
-TOP = 20
-for a in sys.argv[1:]:
-    if a.startswith("--top="):
-        TOP = int(a.split("=", 1)[1])
+
+class CloudAuthError(RuntimeError):
+    """TDX rejected an anonymous or authenticated request."""
+
+
+AUTH_HINT = "云端接口拒绝访问，请检查权限或设置有效的 TDX_API_TOKEN 或 TDX_API_KEY。"
 
 
 def token():
@@ -48,14 +51,33 @@ def token():
             except Exception:
                 pass
             cand = os.path.join(cand, "..")
-    raise SystemExit("[cloud] 未找到 token（TDX_API_TOKEN 环境变量或 .mcp.json）")
+    return None
 
 
 def post(entry, body):
-    req = urllib.request.Request(f"{ENDPOINT}?Entry={entry}", data=json.dumps(body).encode("utf-8"),
-                                 headers={"Content-Type": "application/json", "token": token()}, method="POST")
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode("utf-8", "ignore"))
+    credential = token()
+    headers = {"Content-Type": "application/json"}
+    if credential:
+        headers["token"] = credential
+    req = urllib.request.Request(
+        f"{ENDPOINT}?Entry={entry}",
+        data=json.dumps(body).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            text = response.read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            raise CloudAuthError(AUTH_HINT) from exc
+        raise
+    if text.strip().lower().startswith(("401 need login", "need login")):
+        raise CloudAuthError(AUTH_HINT)
+    payload = json.loads(text)
+    if isinstance(payload, dict) and str(payload.get("ErrorCode", "")) in ("401", "403"):
+        raise CloudAuthError(AUTH_HINT)
+    return payload
 
 
 def screener(query, page=1, size=20):
@@ -68,7 +90,10 @@ def screener(query, page=1, size=20):
     if not isinstance(meta_row, list) or len(meta_row) < 5:
         return [], 0
     total = int(num(meta_row[2]) or 0)
-    if int(num(meta_row[0]) or 0) != 0:
+    error_code = int(num(meta_row[0]) or 0)
+    if error_code in (401, 403):
+        raise CloudAuthError(AUTH_HINT)
+    if error_code != 0:
         return [], 0
     headers = [str(h) for h in resp[1]]
     rows = []
@@ -122,14 +147,14 @@ def float_cap_yuan(base, setcode, now):
     return None
 
 
-def main():
+def main(top=20):
     out = ["# 一进二 模式A 监测池（盘后建池 · 云端通道）"]
     rows, zt_total = screener_all("涨停")
     if not rows:
         out.append("未取得涨停清单（云端 screener 无返回；可能非交易日）。")
         return finish(out)
     date_key = (rows[0].get("发生日期") or "").replace(".", "") or "19700101"
-    os.makedirs(os.path.join("history", date_key), exist_ok=True)
+    os.makedirs(output_path("history", date_key), exist_ok=True)
     out.append(f"涨停清单（云端 screener「涨停」）：共 {zt_total} 条，数据日 **{date_key}**（归档 history/{date_key}/）。\n")
 
     # 只留主板 10%：涨跌幅 ~10%（20cm/30cm 剔除），连续涨停天数=1 为当日首板候选；默认剔 ST
@@ -153,6 +178,8 @@ def main():
         full = f"{base}.{'SH' if mkt == '1' else 'SZ'}"
         try:
             closes = kline_closes(base, setcode)
+        except CloudAuthError:
+            raise
         except Exception as e:
             return None, f"{base}: K线失败 {e!r}"
         fb = fresh_first_board_check(closes)
@@ -166,6 +193,8 @@ def main():
         fc = None
         try:
             fc = float_cap_yuan(base, setcode, now)
+        except CloudAuthError:
+            raise
         except Exception:
             pass
         first_time = norm_zt_time(d.get("首次涨停时间"))
@@ -201,6 +230,8 @@ def main():
         for f in as_completed(futs):
             try:
                 s, w = f.result()
+            except CloudAuthError:
+                raise
             except Exception as e:
                 warns.append(f"{futs[f].get('sec_code')}: {e!r}")
                 continue
@@ -218,15 +249,11 @@ def main():
             "endpoint": ENDPOINT, "themeSource": "screener-reason",
             "zdtAvailable": True, "fdjeFilled": sum(1 for p in pool if p.get("fdje")),
             "regime": {"ztCount": zt_total, "dtCount": None}, "regimeLabel": "可观察(云端简化口径)"}
-    with open("modeA-pool.json", "w", encoding="utf-8") as f:
-        json.dump({**meta, "pool": pool}, f, ensure_ascii=False, indent=2)
-    with open("modeA-features.csv", "w", encoding="utf-8-sig") as f:
+    payload = {**meta, "pool": pool}
+    write_pool_json(output_path("modeA-pool.json"), payload)
+    write_pool_json(output_path("history", date_key, "modeA-pool.json"), payload)
+    with open(output_path("modeA-features.csv"), "w", encoding="utf-8-sig") as f:
         f.write(to_feature_csv(pool))
-    try:
-        with open(os.path.join("history", date_key, "modeA-pool.json"), "w", encoding="utf-8") as f:
-            json.dump({**meta, "pool": pool}, f, ensure_ascii=False, indent=2)
-    except OSError:
-        pass
 
     dt_rows, dt_total = screener_all("跌停", max_pages=3)
     dt_count = dt_total if dt_rows else None
@@ -235,10 +262,10 @@ def main():
                "炸板率/晋级率/最高连板：云端无全A截面，N/A（终端在线时以本地版为准）")
     out.append(f"- 盘后预判：**{'停做' if (dt_count or 0) >= GATE_DT else meta['regimeLabel']}**。"
                f"闸门：盘后跌停 ≥{GATE_DT} 家 → 次日停做；次日 9:25 看监测池竞价均高开，≤{GATE_POOL_GAP}% 停做。\n")
-    out.append(f"\n## 次日竞价重点监测股（{min(TOP, len(pool))}/{len(pool)} 只通过首板验证）\n")
+    out.append(f"\n## 次日竞价重点监测股（{min(top, len(pool))}/{len(pool)} 只通过首板验证）\n")
     out.append("| 代码 | 名称 | 涨幅% | 首封时间 | 封单金额 | 封流比 | 封成比 | 开板 | 板型 | 涨停原因(screener) | 质量分 | 可成交性 |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
-    for p in pool[:TOP]:
+    for p in pool[:top]:
         bt = re.sub(r"\(.*?\)", "", str(p["boardType"] or "盘中板"))
         out.append(f"| {p['code']} | {p['name']} | {p['chg'] and round(p['chg'],1)} | {p['firstTime'] or 'N/A'} "
                    f"| {fmt_yi(p['fdje'])} | {pct_str(p['fengLiu'])} | {p['fcb'] and round(p['fcb'],1)} "
@@ -253,17 +280,27 @@ def main():
         out.append(f"\n> 采集告警 {len(warns)} 条（前5）：{warns[:5]}")
     out.append("\n> 云端通道说明：涨停池/封板明细/涨停原因来自 screener 路由（84≈B007 口径±2，含 20cm 已剔除）；"
                "封流比分母为云端流通市值（比例法）。市场环境为简化口径，完整 regime 请终端在线跑本地版。"
-               "\n> 次日 9:25-9:29 仍用 `run_modeB.py --channel cloud`（若已就绪）或本地版竞价定夺。")
+               "\n> 次日 9:25-9:29 仍用 `run_modeB.py` 通过 Windows 本地 TQ 通道竞价定夺。")
     finish(out)
 
 
 def finish(lines):
     md = "\n".join(lines) + "\n"
-    with open("modeA-result.md", "w", encoding="utf-8") as f:
+    path = output_path("modeA-result.md")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
         f.write(md)
     print(md)
-    print("\n[已写出] modeA-result.md / modeA-pool.json / modeA-features.csv（云端通道）")
+    print(f"\n[已写出] {path}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="一进二打板：云端模式 A")
+    parser.add_argument("--top", type=int, default=20)
+    args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        main(args.top)
+    except CloudAuthError as exc:
+        raise SystemExit(str(exc)) from None

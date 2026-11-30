@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // 单股行情字段/单位复核脚本
-// 用法: node test/probe-quote.mjs <code> <setcode>
-//   例: node test/probe-quote.mjs 300750 0     (宁德时代, 深市)
-//       node test/probe-quote.mjs 600519 1     (贵州茅台, 沪市)
+// 用法: node tests/probe-quote.mjs <code> <setcode>
+//   例: node tests/probe-quote.mjs 300750 0     (宁德时代, 深市)
+//       node tests/probe-quote.mjs 600519 1     (贵州茅台, 沪市)
 import { pathToFileURL } from "node:url";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,6 @@ import { fileURLToPath } from "node:url";
 const code = process.argv[2] || "000001";
 const setcode = process.argv[3] || "0";
 const TOKEN = process.env.TDX_API_KEY || process.env.TDX_API_TOKEN || "";
-if (!TOKEN) { console.error("请先设置 TDX_API_KEY"); process.exit(1); }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = await import(pathToFileURL(join(ROOT, "index.js")).href);

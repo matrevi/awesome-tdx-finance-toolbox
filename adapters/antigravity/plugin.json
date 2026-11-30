@@ -1,0 +1,5 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "displayName": "TDX Finance Toolbox",
+  "suggestedPrompts": ["查一下平安银行（000001）的公司概要"]
+}

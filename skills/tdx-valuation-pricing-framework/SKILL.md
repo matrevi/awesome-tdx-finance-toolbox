@@ -1,9 +1,11 @@
 ---
-name: 估值与定价框架分析
-description: 用于估值与定价框架分析，聚焦估值分析 / 定价逻辑 / 投资决策。适合判断一家公司该用什么估值方法、当前估值是否合理、市场在交易什么预期，以及未来是否存在重估或杀估值风险。常用工具包括 `tdx_quotes`、`tdx_api_data`、`tdx_indicator_select`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")`。
+name: tdx-valuation-pricing-framework
+description: 估值与定价框架分析。用于估值与定价框架分析，聚焦估值分析 / 定价逻辑 / 投资决策。适合判断一家公司该用什么估值方法、当前估值是否合理、市场在交易什么预期，以及未来是否存在重估或杀估值风险。常用工具包括 `tdx_quotes`、`tdx_api_data`、`tdx_indicator_select`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")`。
 ---
 
 # 估值与定价框架
+
+中文名称：估值与定价框架分析。
 
 **Skill 分类**
 估值分析 / 定价逻辑 / 投资决策

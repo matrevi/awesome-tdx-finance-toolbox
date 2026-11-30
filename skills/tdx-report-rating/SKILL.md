@@ -1,9 +1,11 @@
-﻿---
-name: 查询个股研报评级一致预期
-description: 使用 `tdx_api_data` 查询 A 股个股的研报评级一致预期，优先依赖 `entry + fixedTag` 自动推导结构化结果。
+---
+name: tdx-report-rating
+description: 查询个股研报评级一致预期。使用 `tdx_api_data` 查询 A 股个股的研报评级一致预期，优先依赖 `entry + fixedTag` 自动推导结构化结果。
 ---
 
 # TDX Report Rating
+
+中文名称：查询个股研报评级一致预期。
 
 ## 何时使用
 

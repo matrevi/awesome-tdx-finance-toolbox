@@ -2,8 +2,9 @@
 
 > 完整梳理插件对外的数据连接：服务器 → 工具（接口）→ 分类 → Entry → 判别参数（fixedTag 等）→ 数据内容。配套：`references/MCP-data-topology.svg`（拓扑图）、`MCP-data-manifest.xlsx`（多 sheet 表格）、`references/F10-catalog.md`（F10 明细）、`references/industry-index-881.md/.json`（881 系行业指数三级映射表，行业级路由 industryCode 解析用）。
 
-- 插件版本：3.4.2　|　工具数：8（6 联网 + 2 本地固化清单）　|　服务器：2　|　F10 数据路由：73（29 个上游 entry）
-- 鉴权：HTTP header `token`（配置 `tdxApiToken`，回退环境变量 `TDX_API_KEY`）
+- 数据基线版本：3.4.2　|　工具数：8（6 联网 + 2 本地固化清单）　|　服务器：2　|　F10 数据路由：73（29 个上游 entry）
+- 当前共享运行时由 [工具注册表](../src/tools/index.js) 和 [F10 路由注册表](../src/tdx/f10/routes/registry.js) 提供。宿主通过 [OpenClaw 适配器](../adapters/openclaw/index.js) 或 [stdio 服务](../src/mcp/stdio.mjs) 调用。
+- 鉴权使用可选 HTTP header `token`。OpenClaw 支持 `tdxApiToken` 并回退到 `TDX_API_KEY`。stdio 优先读取 `TDX_API_TOKEN`，再读取 `TDX_API_KEY`。
 
 ## 一、服务器（数据连接）
 
@@ -120,7 +121,7 @@
 
 ## 四、行业指数代码映射（881 系）
 
-行业级路由（`skef10_hy_zxdt_hyzysj` 行业重要事件等）的 `industryCode` 参数使用通达信 **881 系行业指数代码**（如 881430=酒店、881318=电子）。名称↔代码解析使用随插件发布的映射表：
+行业级路由（`skef10_hy_zxdt_hyzysj` 行业重要事件等）的 `industryCode` 参数使用通达信 **881 系行业指数代码**（如 881430=酒店、881318=电子）。下表为仓库保留的参考快照。运行时 `tdx_industry_list` 使用 [固化目录](../src/tdx/catalog/industry-list.js)。
 
 | 文件 | 内容 |
 |---|---|
@@ -132,4 +133,4 @@
 - Entry 一律作为 URL Query 传递（`?Entry=…`），不放在 JSON body；body 为 `{Head,…}`（行情/K线）或 `{Params:[…]}`（api_data）。
 - `TdxShareCW.skef10_hy_zxdt_hyzysj` 与 `TdxSharePCCW.skef10_hy_zxdt_hyzysj` 为「行业重要事件」的两种前缀写法；另有无前缀别名 `tdxf10_gg_sj`（=`TdxSharePCCW.tdxf10_gg_sj`），本表不重复计。
 - `skef10_hy_zxdt_hyzysj` 的 `industryCode` 取 881 系行业指数代码，名称↔代码见 `references/industry-index-881.md/.json`（881101=防水材料、885xxx 系不在此表）。
-- 逐条连通性核验：`node test/probe-f10.mjs`（需 `TDX_API_KEY`），生成 `test/f10-catalog-report.md`。
+- 逐条连通性核验：`node tests/probe-f10.mjs`（按上游鉴权要求设置 `TDX_API_KEY` 或 `TDX_API_TOKEN`），生成 `tests/f10-catalog-report.md`。

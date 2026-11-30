@@ -1,9 +1,11 @@
-﻿---
-name: 主力资金
-description: 使用 `tdx_api_data` 查询机构持股、北向资金和持仓对比数据，优先依赖 `entry + 选择参数` 自动推导结构化结果。
+---
+name: tdx-main-position
+description: 主力资金。使用 `tdx_api_data` 查询机构持股、北向资金和持仓对比数据，优先依赖 `entry + 选择参数` 自动推导结构化结果。
 ---
 
 # TDX Main Position
+
+中文名称：主力资金。
 
 ## 何时使用
 

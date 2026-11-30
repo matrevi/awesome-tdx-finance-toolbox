@@ -1,6 +1,6 @@
 ---
-name: 问小达选ETF
-description: 通达信智能选ETF技能。使用tdx_screener获取数据，根据行情、跟踪指数基本面、规模、风格类型等条件筛选ETF。返回符合条件的相关ETF数据。当用户询问ETF筛选问题时，必须使用此技能。
+name: tdx-wxd-etf
+description: 问小达选ETF。通达信智能选ETF技能。使用tdx_screener获取数据，根据行情、跟踪指数基本面、规模、风格类型等条件筛选ETF。返回符合条件的相关ETF数据。当用户询问ETF筛选问题时，必须使用此技能。
 ---
 
 # 问小达选ETF

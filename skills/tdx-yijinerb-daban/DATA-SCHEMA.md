@@ -10,8 +10,8 @@
 | `modeA-features.csv` | `scripts/run_modeA.py` | 首板池**扁平特征表**（FEATURE_COLS，40 列，见下） | `history/<日期>/` |
 | `modeB-data.json` | `scripts/run_modeB.py` | 次日竞价快照 + 打分/选择（JSON） | `history/<日期>/` |
 | `modeB-features.csv` | `scripts/run_modeB.py` | 竞价**扁平特征表**（BID_COLS，22 列） | `history/<日期>/` |
-| `backtest-samples.csv` | `scripts/backtest.py` | **首板特征 + T+1/T+2/T+3 三日窗口结果**（分析主表） | 当前目录 |
-| `backtest-samples.json` | `scripts/backtest.py` | 同上，JSON | 当前目录 |
+| `backtest-samples.csv` | `scripts/backtest.py` | **首板特征 + T+1/T+2/T+3 三日窗口结果**（分析主表） | 输出目录 |
+| `backtest-samples.json` | `scripts/backtest.py` | 同上，JSON | 输出目录 |
 
 > 分析主表是 **`backtest-samples.csv`**：它把 `modeA-features` 的全部特征与「买入日 T+1 / 卖出日 T+2 / T+3」的真实走势和持仓收益 join 在一起（`backtest.py` 从 `history/*/modeA-pool.json` 读特征、用本地日K回补三日结果）。
 

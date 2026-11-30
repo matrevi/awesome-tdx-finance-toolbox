@@ -1,0 +1,12 @@
+{
+  "name": "tdx-toolbox",
+  "interface": { "displayName": "TDX Finance Toolbox" },
+  "plugins": [
+    {
+      "name": "awesome-tdx-finance-toolbox",
+      "source": { "source": "local", "path": "./plugins/awesome-tdx-finance-toolbox" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Finance"
+    }
+  ]
+}

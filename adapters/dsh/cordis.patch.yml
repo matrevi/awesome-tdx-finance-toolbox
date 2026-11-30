@@ -1,0 +1,22 @@
+- insert:
+    - id: tdx-finance-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: tdx-finance-mcp
+        transport: stdio
+        command: !!js process.execPath
+        # baseUrl belongs to the profile. Resolve this bundle through the profile dependency.
+        args:
+          - !!js process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-tdx-finance-toolbox/src/mcp/stdio.mjs')
+        # The DSH MCP client scrubs ambient credentials before spawning its child.
+        env:
+          TDX_API_TOKEN: !!js process.env.TDX_API_TOKEN ?? ''
+          TDX_API_KEY: !!js process.env.TDX_API_KEY ?? ''
+    - id: tdx-toolbox-skills
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: tdx-toolbox
+        includeDefaultRoots: false
+        watch: false
+        customSkillDirs:
+          - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-tdx-finance-toolbox/package.json')), 'skills')

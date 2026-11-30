@@ -4,16 +4,16 @@
  *
  * 做什么：
  *   1) 加载 ../index.js（真实插件），mock api 注册，取到 tdx_api_data.execute。
- *   2) 遍历 test/f10-routes.mjs（71 条权威路由 = STRUCTURED_ROUTE_REGISTRY），逐条发请求。
+ *   2) 遍历 tests/f10-routes.mjs（73 条权威路由 = STRUCTURED_ROUTE_REGISTRY），逐条发请求。
  *   3) 按 OK / 空 / 错误(带错误码) 分类，输出汇总 + 明细。
- *   4) 落盘 test/f10-catalog-report.md 与 .json。
+ *   4) 落盘 tests/f10-catalog-report.md 与 .json。
  *
  * 用法：
  *   $env:TDX_API_KEY="TDX-xxxx"        # Windows PowerShell
  *   export TDX_API_KEY=TDX-xxxx        # bash
- *   node test/probe-f10.mjs                 # 全量
- *   node test/probe-f10.mjs --cat 财务报表  # 只测某模块
- *   node test/probe-f10.mjs --full-only     # 只测 coverage=full 的路由
+ *   node tests/probe-f10.mjs                 # 全量
+ *   node tests/probe-f10.mjs --cat 财务报表  # 只测某模块
+ *   node tests/probe-f10.mjs --full-only     # 只测 coverage=full 的路由
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,7 +28,6 @@ const CAT = getArg("--cat");
 const FULL_ONLY = argv.includes("--full-only");
 
 const TOKEN = process.env.TDX_API_KEY || process.env.TDX_API_TOKEN || "";
-if (!TOKEN) { console.error("❌ 请先设置环境变量 TDX_API_KEY=<你的TDX token>"); process.exit(1); }
 
 // 结构化分层判定（对齐 run-tests.mjs 2026-10-12 修正）：
 // 错误只在结构化字段上判定（ok:false / ErrorCode!=0）；
@@ -93,7 +92,7 @@ async function call(tool, params) {
   if (FULL_ONLY) routes = routes.filter(r => r.cov === "full");
 
   console.log("====== F10 数据清单核验 ======");
-  console.log("Token:", TOKEN.slice(0, 10) + "…  | 路由数:", routes.length, CAT ? `| 模块:${CAT}` : "", FULL_ONLY ? "| 仅full" : "");
+  console.log("Token:", TOKEN ? "已配置" : "匿名", "| 路由数:", routes.length, CAT ? `| 模块:${CAT}` : "", FULL_ONLY ? "| 仅full" : "");
   const tool = await loadTool();
 
   const rows = [];
@@ -114,7 +113,7 @@ async function call(tool, params) {
   const byCat = {};
   for (const r of rows) (byCat[r.cat] ||= []).push(r);
   let md = `# F10 数据清单核验报告\n\n`;
-  md += `- 生成时间：${new Date().toISOString()}\n- Token：${TOKEN.slice(0,10)}…\n- 路由数：${n}（OK ${ok} / 空 ${empty} / 错误 ${err}）\n\n`;
+  md += `- 生成时间：${new Date().toISOString()}\n- Token：${TOKEN ? "已配置" : "匿名"}\n- 路由数：${n}（OK ${ok} / 空 ${empty} / 错误 ${err}）\n\n`;
   for (const [cat, list] of Object.entries(byCat)) {
     md += `## ${cat}\n\n| entry | 判别 | 数据项 | 覆盖 | 结果 | 备注 |\n|---|---|---|---|---|---|\n`;
     for (const r of list) {
@@ -125,6 +124,6 @@ async function call(tool, params) {
   }
   writeFileSync(join(__dir, "f10-catalog-report.md"), md, "utf8");
   writeFileSync(join(__dir, "f10-catalog-report.json"), JSON.stringify({ generatedAt: new Date().toISOString(), summary: { n, ok, empty, err }, rows }, null, 2), "utf8");
-  console.log("已写入 test/f10-catalog-report.md 与 .json");
+  console.log("已写入 tests/f10-catalog-report.md 与 .json");
   process.exit(0);
 })();

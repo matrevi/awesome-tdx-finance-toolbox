@@ -1,9 +1,11 @@
-﻿---
-name: 查询行业产业链
-description: 使用 `tdx_api_data` 查询行业产业链和行业重要事件，优先依赖 `entry + 选择参数` 自动推导结构化结果。
+---
+name: tdx-industry-chain
+description: 查询行业产业链。使用 `tdx_api_data` 查询行业产业链和行业重要事件，优先依赖 `entry + 选择参数` 自动推导结构化结果。
 ---
 
 # TDX Industry Chain
+
+中文名称：查询行业产业链。
 
 ## 何时使用
 

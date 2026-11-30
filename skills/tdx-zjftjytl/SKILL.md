@@ -1,6 +1,6 @@
 ---
-name: 专家访谈纪要提炼
-description: 用于产业专家访谈纪要提炼，聚焦一手信息加工 / 行业研究 / 纪要提炼 / 投资洞察。适合将专家访谈、渠道反馈、供应链调研、电话会纪要等内容提炼成可用于投资判断的结构化结论。需要时可配合 `tdx-api-data`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")` 做事实校验与扩展。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]
+name: tdx-zjftjytl
+description: 专家访谈纪要提炼。用于产业专家访谈纪要提炼，聚焦一手信息加工 / 行业研究 / 纪要提炼 / 投资洞察。适合将专家访谈、渠道反馈、供应链调研、电话会纪要等内容提炼成可用于投资判断的结构化结论。需要时可配合 `tdx_api_data`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")` 做事实校验与扩展。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]
 ---
 
 # 专家访谈纪要提炼
@@ -73,7 +73,7 @@ description: 用于产业专家访谈纪要提炼，聚焦一手信息加工 / �
 - 哪些细分方向可能出现预期差
 
 必要时可配合以下工具做校验：
-- `tdx-api-data`：公司信息、业务概况、财务摘要、公告相关数据
+- `tdx_api_data`：公司信息、业务概况、财务摘要、公告相关数据
 - `tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`：核查事件与新闻是否被市场验证 [已切换为 F10 替代方案]
 - `tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")`：查看卖方是否已有相同判断 [已切换为 F10 替代方案]
 

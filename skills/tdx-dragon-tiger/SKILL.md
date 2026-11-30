@@ -1,9 +1,11 @@
-﻿---
-name: 查询个股龙虎榜
-description: 使用 `tdx_api_data` 查询个股龙虎榜数据，优先依赖 `entry + 选择参数` 自动推导结构化结果。
+---
+name: tdx-dragon-tiger
+description: 查询个股龙虎榜。使用 `tdx_api_data` 查询个股龙虎榜数据，优先依赖 `entry + 选择参数` 自动推导结构化结果。
 ---
 
 # TDX Dragon Tiger
+
+中文名称：查询个股龙虎榜。
 
 ## 何时使用
 

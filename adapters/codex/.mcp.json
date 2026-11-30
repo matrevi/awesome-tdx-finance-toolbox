@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "tdx-finance-mcp": {
+      "command": "node",
+      "args": ["./src/mcp/stdio.mjs"],
+      "cwd": ".",
+      "env_vars": ["TDX_API_TOKEN", "TDX_API_KEY"]
+    }
+  }
+}

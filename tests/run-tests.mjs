@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 /**
- * TDX Finance MCP Plugin v3 — 接口与技能测试harness (v2 配对逻辑)
+ * 通达信接口与技能探针
  *
  * 它做什么：
- *  1) 直接加载 ../index.js（真实插件代码），用 mock api 注册，拿到 6 个工具的 execute。
- *  2) Phase A：对 6 个核心工具发真实请求，记录 HTTP/TDX 错误码、耗时、数据摘要。
+ *  1) 直接加载 ../index.js（真实插件代码），用 mock api 注册，拿到 8 个工具的 execute。
+ *  2) Phase A：执行 8 个工具（6 个联网、2 个离线目录），记录 HTTP/TDX 错误码、耗时、数据摘要。
  *  3) Phase B：扫描 ../skills/<skill>/SKILL.md，提取工具名、F10 entry 与 fixedTag。
  *               每个 fixedTag 按【全局最高频共现的 entry】配对，消除就近配对的 -1005 噪声。
  *  4) Phase C：对去重后的 (entry,fixedTag) 组合逐一探测（通过 tdx_api_data）。
- *  5) Phase D：把 46 个技能映射到“可用/部分可用/不可用”，输出 JSON + Markdown 报告。
+ *  5) Phase D：把当前技能映射到“可用/部分可用/不可用”，输出 JSON + Markdown 报告。
  *
  * 用法：
  *   set  TDX_API_KEY=你的token   (Windows:  $env:TDX_API_KEY="...")
- *   node test/run-tests.mjs            # 默认测试标的 000001(平安银行,深市)
- *   node test/run-tests.mjs --code 600519 --setcode 1
- *   node test/run-tests.mjs --skip-f10 # 只测 6 个工具，不跑 F10 矩阵
+ *   node tests/run-tests.mjs            # 默认测试标的 000001(平安银行,深市)
+ *   node tests/run-tests.mjs --code 600519 --setcode 1
+ *   node tests/run-tests.mjs --skip-f10 # 只测 8 个工具，不跑 F10 矩阵
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -23,6 +23,8 @@ import { dirname, join } from "node:path";
 const __dir = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dir, "..");
 const SKILLS_DIR = join(ROOT, "skills");
+const { version } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+const REPORT_TITLE = `awesome-tdx-finance-toolbox v${version} — 测试报告`;
 
 // ---- args ----
 const argv = process.argv.slice(2);
@@ -32,7 +34,6 @@ const TEST_SETCODE = getArg("--setcode", "0");
 const SKIP_F10 = argv.includes("--skip-f10");
 
 const TOKEN = process.env.TDX_API_KEY || process.env.TDX_API_TOKEN || "";
-if (!TOKEN) { console.error("❌ 请先设置环境变量 TDX_API_KEY=<你的TDX token>"); process.exit(1); }
 
 // ---- classify a tool result / error ----
 const ERR_MARKERS = [
@@ -95,7 +96,12 @@ async function callTool(tool, params) {
     // OpenClaw 工具签名: execute(toolCallId, params, signal, onUpdate) —— params 是第 2 个参数
     const res = await tool.execute("test-call", params, undefined, () => {});
     const text = extractText(res);
-    const c = classify(text);
+    const isCatalog = tool.name === "tdx_index_list" || tool.name === "tdx_industry_list";
+    const c = isCatalog
+      ? Array.isArray(res.details) && res.details.length > 0
+        ? { status: "OK", note: "" }
+        : { status: "EMPTY", note: "目录返回为空或格式错误" }
+      : classify(text);
     return { ok: c.status === "OK", ...c, ms: Date.now() - t0, sample: text.replace(/\s+/g, " ").slice(0, 160) };
   } catch (e) {
     return { ok: false, status: "THROW", note: String(e?.message || e).slice(0, 120), ms: Date.now() - t0, sample: "" };
@@ -103,7 +109,7 @@ async function callTool(tool, params) {
 }
 
 // ---- Phase B: scan skills (collect tools/entries/fixedTags + proximity pairs) ----
-const TOOL_NAMES = ["tdx_api_data", "tdx_quotes", "tdx_kline", "tdx_lookup_stock", "tdx_screener", "tdx_indicator_select"];
+const TOOL_NAMES = ["tdx_api_data", "tdx_quotes", "tdx_kline", "tdx_lookup_stock", "tdx_screener", "tdx_indicator_select", "tdx_index_list", "tdx_industry_list"];
 function scanSkills() {
   const out = {};
   if (!existsSync(SKILLS_DIR)) return out;
@@ -146,16 +152,18 @@ function buildCanonical(scan) {
 }
 
 (async () => {
-  console.log("====== TDX Finance MCP Plugin v3 — 测试 ======");
-  console.log("Token:", TOKEN.slice(0, 10) + "…  | 测试标的:", TEST_CODE, "setcode", TEST_SETCODE);
+  console.log(`====== ${REPORT_TITLE} ======`);
+  console.log("Token:", TOKEN ? "已配置" : "匿名", "| 测试标的:", TEST_CODE, "setcode", TEST_SETCODE);
   const tools = await loadTools();
   console.log("已注册工具:", Object.keys(tools).join(", "), "\n");
 
-  const report = { generatedAt: new Date().toISOString(), token: TOKEN.slice(0, 10) + "…", testCode: TEST_CODE, tools: {}, f10: {}, skills: {} };
+  const report = { generatedAt: new Date().toISOString(), token: TOKEN ? "已配置" : "匿名", testCode: TEST_CODE, tools: {}, f10: {}, skills: {} };
 
   // ---------- Phase A ----------
-  console.log("---- Phase A: 6 个核心工具 ----");
+  console.log("---- Phase A: 8 个工具（6 个联网，2 个离线） ----");
   const toolTests = [
+    ["tdx_index_list", { group: "宽基规模" }],
+    ["tdx_industry_list", { level: 1 }],
     ["tdx_quotes",          { code: TEST_CODE, setcode: TEST_SETCODE }],
     ["tdx_kline",           { code: TEST_CODE, setcode: TEST_SETCODE, period: "4", wantNum: "5" }],
     ["tdx_lookup_stock",    { query: "平安银行" }],
@@ -199,7 +207,7 @@ function buildCanonical(scan) {
   }
 
   // ---------- Phase D ----------
-  console.log("\n---- Phase D: 46 个技能可用性 ----");
+  console.log(`\n---- Phase D: ${Object.keys(scan).length} 个技能的数据依赖 ----`);
   const entryOk = (entry, ft) => {
     const key = entry + "|" + ft;
     if (report.f10[key]) return report.f10[key].ok;
@@ -228,12 +236,12 @@ function buildCanonical(scan) {
     skillsAvail: avail, skillsPartial: partial, skillsDown: down };
   writeFileSync(join(__dir, "test-report.json"), JSON.stringify(report, null, 2));
   writeFileSync(join(__dir, "test-report.md"), toMarkdown(report));
-  console.log("\n📄 报告已写入 test/test-report.json 与 test/test-report.md");
+  console.log("\n📄 报告已写入 tests/test-report.json 与 tests/test-report.md");
 })();
 
 function toMarkdown(r) {
   const L = [];
-  L.push("# TDX Finance MCP Plugin v3 — 测试报告\n");
+  L.push(`# ${REPORT_TITLE}\n`);
   L.push(`- 生成时间: ${r.generatedAt}`);
   L.push(`- 测试标的: ${r.testCode}  | Token: ${r.token}`);
   L.push(`- 工具: ${r.summary.toolsOk}/${r.summary.toolsTotal} 可用 | F10: ${r.summary.f10Ok}/${r.summary.f10Total} 可用 | 技能: ✅${r.summary.skillsAvail} 🟡${r.summary.skillsPartial} ❌${r.summary.skillsDown}\n`);

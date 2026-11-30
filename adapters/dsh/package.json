@@ -1,0 +1,7 @@
+{
+  "name": "dsh-tdx-finance-toolbox",
+  "type": "module",
+  "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" },
+  "files": ["cordis.patch.yml", "src/", "skills/", "assets/"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

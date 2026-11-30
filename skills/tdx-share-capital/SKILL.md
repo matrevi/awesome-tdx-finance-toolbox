@@ -1,9 +1,11 @@
-﻿---
-name: 查询股本信息
-description: 使用 `tdx_api_data` 查询个股股本信息，优先依赖 `entry + fixedTag` 自动推导结构化结果，统一覆盖股本结构、股本变动、限售解禁和股票回购。
+---
+name: tdx-share-capital
+description: 查询股本信息。使用 `tdx_api_data` 查询个股股本信息，优先依赖 `entry + fixedTag` 自动推导结构化结果，统一覆盖股本结构、股本变动、限售解禁和股票回购。
 ---
 
 # TDX Share Capital
+
+中文名称：查询股本信息。
 
 ## 何时使用
 

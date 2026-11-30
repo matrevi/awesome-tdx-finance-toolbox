@@ -21,8 +21,6 @@ if hasattr(sys.stdout, "buffer"):
 if hasattr(sys.stderr, "buffer"):
     sys.stderr = _wrap_utf8(sys.stderr)
 
-TQ_PATH = r"D:\new_tdx_mock\PYPlugins\sys"
-
 _tq = None
 
 
@@ -36,9 +34,15 @@ def init_tq(force=False):
             except Exception:
                 pass
             _tq = None
-        if TQ_PATH not in sys.path:
-            sys.path.insert(0, TQ_PATH)
-        from tqcenter import tq  # noqa
+        tq_path = os.environ.get("TDX_TQ_PATH")
+        if tq_path:
+            tq_path = os.path.expanduser(tq_path)
+            if tq_path not in sys.path:
+                sys.path.insert(0, tq_path)
+        try:
+            from tqcenter import tq
+        except ImportError as exc:
+            raise SystemExit("本地模式需要 Windows 通达信 TQ 终端及其 Python 依赖。请设置 TDX_TQ_PATH 指向含 tqcenter 的目录。") from exc
         tq.initialize(__file__)
         _tq = tq
     return _tq

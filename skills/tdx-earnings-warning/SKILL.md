@@ -1,6 +1,6 @@
 ---
-name: 查询个股业绩预警
-description: 使用 `tdx_api_data` 查询个股业绩预警数据。适用于用户提到业绩预警、业绩预告类型、预告净利润、净利润变动幅度等场景，并且已知股票代码和证券 id 时。
+name: tdx-earnings-warning
+description: 查询个股业绩预警。使用 `tdx_api_data` 查询个股业绩预警数据。适用于用户提到业绩预警、业绩预告类型、预告净利润、净利润变动幅度等场景，并且已知股票代码和证券 id 时。
 ---
 
 # TDX Earnings Warning

@@ -1,6 +1,6 @@
 ---
-name: 查询个股热点题材
-description: 使用 `tdx_api_data` 查询个股热点题材信息。适用于按股票代码获取热点题材板块族谱、主题库、事件驱动和信息面概览，并根据 `fixedTag` 选择对应结构化结果。
+name: tdx-hot-topic
+description: 查询个股热点题材。使用 `tdx_api_data` 查询个股热点题材信息。适用于按股票代码获取热点题材板块族谱、主题库、事件驱动和信息面概览，并根据 `fixedTag` 选择对应结构化结果。
 ---
 
 # TDX Hot Topic

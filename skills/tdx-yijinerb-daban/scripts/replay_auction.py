@@ -3,6 +3,7 @@
 - openPct = Open/昨收 精确还原竞价高开（竞价窗口已过，OrderBook委比不可还原→取当前快照近似并标注）
 - sealed: Now>=涨停价 → 已封板；vs Open 的回撤提示
 """
+import argparse
 import json
 import sys
 import os
@@ -10,8 +11,11 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scoring import auction_score, cluster_position, tradable_b
 import common
+from state_paths import input_path
 
-POOLF = "modeA-pool-20261021.json"
+parser = argparse.ArgumentParser(description="还原监测池的竞价评分")
+parser.add_argument("--pool", default=input_path("modeA-pool.json"))
+POOLF = parser.parse_args().pool
 
 with open(POOLF, encoding="utf-8") as f:
     pool_data = json.load(f)

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tdx-finance-mcp": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/src/mcp/stdio.mjs"]
+    }
+  }
+}

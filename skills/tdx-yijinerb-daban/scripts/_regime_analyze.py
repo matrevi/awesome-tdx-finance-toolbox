@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-r"""读 %TEMP%\yjeb_regime_days.pkl：各情绪特征与次日一进二结果的关系（训练=前2/3，验证=后1/3）。"""
-import os
+r"""读 输出目录中的 yjeb_regime_days.pkl：各情绪特征与次日一进二结果的关系（训练=前2/3，验证=后1/3）。"""
 import sys
 
 import pandas as pd
+from state_paths import regime_input_path
 
 pd.set_option("display.width", 250); pd.set_option("display.float_format", "{:.1f}".format)
-D = pd.read_pickle(os.path.expandvars(r"%TEMP%\yjeb_regime_days.pkl")).reset_index(drop=True)
+D = pd.read_pickle(regime_input_path("yjeb_regime_days.pkl")).reset_index(drop=True)
 cut = int(len(D) * 2 / 3)
 D["set"] = ["train" if i < cut else "test" for i in range(len(D))]
 print(f"训练 {D.date[0]}~{D.date[cut-1]} ({cut}天)  验证 {D.date[cut]}~{D.date.iloc[-1]} ({len(D)-cut}天)")

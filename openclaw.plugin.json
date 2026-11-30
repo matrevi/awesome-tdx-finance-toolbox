@@ -2,20 +2,22 @@
   "id": "tdx-finance-mcp",
   "enabledByDefault": true,
   "name": "TDX Finance MCP",
-  "description": "通达信金融数据服务 MCP 插件 (v3 精简版)。提供 A 股实时行情、K线、F10 基本面、智能选股、指标筛选、股票代码检索、主要指数清单、行业板块目录等 8 个核心工具，内置 48 个专业投资分析技能（含本地 tqcenter 通道的一进二打板与 OBV+MA 量价共振策略）。",
-  "version": "3.4.2",
+  "description": "通达信金融数据服务 MCP 插件。提供 A 股实时行情、K线、F10 基本面、智能选股、指标筛选、股票代码检索、主要指数清单、行业板块目录等 8 个核心工具，内置 48 个专业投资分析技能（含本地 tqcenter 通道的一进二打板与 OBV+MA 量价共振策略）。",
+  "version": "1.0.0",
   "author": "TDX Team",
   "license": "MIT",
-  "repository": "https://github.com/adambbhe/TDX-finance-mcp-plugin-v3",
+  "repository": "https://github.com/matrevi/awesome-tdx-finance-toolbox",
   "bundlesSkills": true,
   "skillsDir": "./skills",
+  "skills": ["./skills"],
   "skillsCount": 48,
   "configSchema": {
     "type": "object",
+    "additionalProperties": false,
     "properties": {
       "tdxApiToken": {
         "type": "string",
-        "title": "TDX API Token (必填)",
+        "title": "TDX API Token（联网工具）",
         "description": "通达信 API 密钥 - 从通达信官方获取的数据服务授权令牌。作为 HTTP header token 发送，未设置时回退到环境变量 TDX_API_KEY。"
       },
       "apiEndpoint": {
@@ -23,9 +25,18 @@
         "title": "API Endpoint (可选)",
         "description": "自定义 API 端点地址，留空则使用官方默认端点 http://tdxhub.icfqs.com:7615/TQLEX。仅对服务器1的工具生效。"
       }
-    },
-    "required": [
-      "tdxApiToken"
+    }
+  },
+  "contracts": {
+    "tools": [
+      "tdx_api_data",
+      "tdx_quotes",
+      "tdx_kline",
+      "tdx_lookup_stock",
+      "tdx_screener",
+      "tdx_indicator_select",
+      "tdx_index_list",
+      "tdx_industry_list"
     ]
   },
   "tools": [

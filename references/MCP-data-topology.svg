@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1020 620" xmlns="http://www.w3.org/2000/svg" role="img" font-family="'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
-  <title>TDX Finance MCP 数据拓扑图</title>
-  <desc>Agent 经 MCP 插件 tdx-finance-mcp 的 8 个工具（6 联网 + 2 本地固化清单）连接 2 台服务器：主数据服务 tdxhub.icfqs.com:7615/TQLEX 承载 quotes/kline/screener/indicator_select/api_data，其中 api_data 覆盖 7 类共 73 条 F10 路由；RAG 服务 ai.icfqs.com:8965 承载 lookup_stock；固化清单工具 tdx_index_list（100 个主要指数）与 tdx_industry_list（503 个行业板块）本地直返不发起网络请求，详见 MCP-data-topology.mermaid 源图。</desc>
+  <title>TDX Finance MCP 数据拓扑图（旧仓库 v3.4.2 数据基线）</title>
+  <desc>旧仓库 v3.4.2 数据基线。Agent 经 MCP 插件 tdx-finance-mcp 的 8 个工具（6 联网 + 2 本地固化清单）连接 2 台服务器：主数据服务 tdxhub.icfqs.com:7615/TQLEX 承载 quotes/kline/screener/indicator_select/api_data，其中 api_data 覆盖 7 类共 73 条 F10 路由；RAG 服务 ai.icfqs.com:8965 承载 lookup_stock；固化清单工具 tdx_index_list（100 个主要指数）与 tdx_industry_list（503 个行业板块）本地直返不发起网络请求，详见 MCP-data-topology.mermaid 源图。</desc>
   <style>
     .lbl{fill:var(--text-primary,#26215C);}
     .sub{fill:var(--text-secondary,#5F5E5A);}
@@ -22,7 +22,7 @@
 
   <!-- Plugin -->
   <rect x="300" y="98" width="420" height="56" rx="12" fill="#534AB7" stroke="#3C3489"/>
-  <text x="510" y="122" text-anchor="middle" font-size="15" font-weight="700" class="wht">MCP 插件 · tdx-finance-mcp　v3.4.2</text>
+  <text x="510" y="122" text-anchor="middle" font-size="15" font-weight="700" class="wht">tdx-finance-mcp · 旧仓库 v3.4.2 数据基线</text>
   <text x="510" y="142" text-anchor="middle" font-size="11.5" fill="#CECBF6">8 工具（6 联网 + 2 固化清单）　·　鉴权 header token</text>
 
   <path class="edge" d="M510,66 L510,98" marker-end="url(#arw)"/>
@@ -100,7 +100,7 @@
     <text x="554" y="482" text-anchor="middle" font-size="10" class="sub">热点题材·产业链·板块估值 · 13</text>
   </g>
   <text x="52" y="516" font-size="10.5" class="mut">判别参数：fixedTag / queryKey / branch / queryType　·　覆盖 full 54 · partial 18</text>
-  <text x="52" y="534" font-size="10.5" class="mut">连通性核验：node test/probe-f10.mjs</text>
+  <text x="52" y="534" font-size="10.5" class="mut">连通性核验：node tests/probe-f10.mjs</text>
 
   <!-- ===== S2 server group ===== -->
   <rect x="756" y="198" width="242" height="150" rx="12" fill="var(--surface-0,#FbFbFa)" stroke="#1D9E75" stroke-width="2"/>

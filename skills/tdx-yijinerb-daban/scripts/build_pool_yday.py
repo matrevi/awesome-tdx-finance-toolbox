@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""临时脚本 v2：竞价窗口内重建"昨日首板"监测池（10/21），供 run_modeB --pool 使用。
+"""临时脚本 v2：竞价窗口内重建"昨日首板"监测池（指定交易日），供 run_modeB --pool 使用。
 v2 变更：B007 return_count=2 回溯不可靠（两档旗标疑似均指向今日竞价bar，与日K截面 44 家涨停对不上）。
 改为日K截面锚定：一次全主板 12 日K 扫描 → close==涨停价 判昨日涨停 → 验证首板 → regime 同源计算。
 ZDT 明细（首封时间/开板次数/封单）竞价窗口不可得 → fdje=None，如实标注。
 """
-import json
+import argparse
 import sys
 import os
 from datetime import datetime
@@ -13,10 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scoring import (fresh_first_board_check, lianban_from_closes, quality_score, tradable, regime_label,
                      index_bars, regime_features)
 import common
-
-YDAY = "20261021"
-POOLF = f"modeA-pool-{YDAY}.json"
-
+from state_paths import output_path, write_pool_json
 
 def board_type_from_ohlc(o, h, l, c, prev_close):
     """昨日 OHLC → 板型（词表与 scoring 一致）。"""
@@ -34,6 +31,12 @@ def board_type_from_ohlc(o, h, l, c, prev_close):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="按指定数据日重建首板监测池")
+    parser.add_argument("data_date", help="交易日，格式 YYYYMMDD")
+    yday = parser.parse_args().data_date
+    if len(yday) != 8 or not yday.isascii() or not yday.isdigit():
+        parser.error("data_date 必须是 YYYYMMDD")
+    pool_path = output_path(f"modeA-pool-{yday}.json")
     common.init_tq()
     stocks = common.get_all_a_stocks()
     if not stocks:
@@ -45,11 +48,11 @@ def main():
     klines = common.fetch_klines(list(stocks), count=12)
     bars = index_bars(klines)
     cal = sorted({d for m in bars.values() for d in m})
-    if YDAY not in cal:
-        print(f"日K截面无 {YDAY}，终止")
+    if yday not in cal:
+        print(f"日K截面无 {yday}，终止")
         sys.exit(1)
-    rg = regime_features(bars, cal, YDAY) or {}
-    print(f"[regime] 昨日({YDAY}) 涨停 {rg.get('ztCount')} 家 / 跌停 {rg.get('dtCount')} 家 / "
+    rg = regime_features(bars, cal, yday) or {}
+    print(f"[regime] 昨日({yday}) 涨停 {rg.get('ztCount')} 家 / 跌停 {rg.get('dtCount')} 家 / "
           f"炸板率 {rg.get('zhaRate')}% / 昨日涨停今日均涨 {rg.get('ytPrem')}%")
 
     # 2) 日K截面判昨日涨停 + 首板验证 + 板型重建
@@ -57,9 +60,9 @@ def main():
     n_zt_y = 0
     for full, kl in klines.items():
         ds = [str(d) for d in kl.get("dates") or []]
-        if YDAY not in ds:
+        if yday not in ds:
             continue
-        yi = ds.index(YDAY)
+        yi = ds.index(yday)
         o = (kl.get("open") or [None] * (yi + 1))[yi]
         h = (kl.get("high") or [None] * (yi + 1))[yi]
         l = (kl.get("low") or [None] * (yi + 1))[yi]
@@ -91,7 +94,7 @@ def main():
             "boardType": bt, "theme": "", "reason": "",
             "fdje": None, "maxFdje": None, "ztAmount": zt_amount,
             "fengLiu": None, "floatCap": None, "fcb": None,
-            "dataDate": YDAY,
+            "dataDate": yday,
             "ydayOpen": o, "ydayHigh": h, "ydayLow": l, "ydayClose": c_y,
         }
         pool.append(s)
@@ -118,17 +121,15 @@ def main():
 
     pool.sort(key=lambda p: (-p["score"], -(p.get("fengLiu") or 0)))
 
-    meta = {"date": YDAY, "dataDate": YDAY, "generated": datetime.now().isoformat(),
+    meta = {"date": yday, "dataDate": yday, "generated": datetime.now().isoformat(),
             "regimeZtCount": n_zt_y, "poolCount": len(pool), "scriptVersion": "3.3.3-local-auction-rebuild-v2",
             "endpoint": "local-tqcenter", "themeSource": "concept-approx", "zdtAvailable": False,
             "fdjeFilled": 0, "regime": rg, "regimeLabel": regime_label(rg.get("dtCount"))}
-    with open(POOLF, "w", encoding="utf-8") as f:
-        json.dump({**meta, "pool": pool}, f, ensure_ascii=False, indent=2)
-    os.makedirs(os.path.join("history", YDAY), exist_ok=True)
-    with open(os.path.join("history", YDAY, "modeA-pool.json"), "w", encoding="utf-8") as f:
-        json.dump({**meta, "pool": pool}, f, ensure_ascii=False, indent=2)
+    payload = {**meta, "pool": pool}
+    write_pool_json(pool_path, payload)
+    write_pool_json(output_path("history", yday, "modeA-pool.json"), payload)
 
-    print(f"[写出] {POOLF} + history/{YDAY}/modeA-pool.json")
+    print(f"[写出] {pool_path} + history/{yday}/modeA-pool.json")
     print("\n全部候选（质量分序）：")
     for p in pool:
         print(f"  {p['code']} {p['name']} {p['score']}分 {p['boardType']} 题材={p['theme'][:36]}")

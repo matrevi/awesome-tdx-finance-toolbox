@@ -1,6 +1,6 @@
-﻿---
-name: 板块操盘必读
-description: 使用 `tdx_api_data` 查询板块操盘必读，优先依赖 `entry + branch` 自动推导结构化结果，统一覆盖基础资料、板块详解、阶段涨幅和市场统计。
+---
+name: tdx-board-cpbd
+description: 板块操盘必读。使用 `tdx_api_data` 查询板块操盘必读，优先依赖 `entry + branch` 自动推导结构化结果，统一覆盖基础资料、板块详解、阶段涨幅和市场统计。
 ---
 
 # TDX Board CPBD

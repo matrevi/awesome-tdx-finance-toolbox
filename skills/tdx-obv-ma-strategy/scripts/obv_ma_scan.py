@@ -6,7 +6,7 @@
 用法:
     py -3.13 obv_ma_scan.py --universe 23 --top 30
     py -3.13 obv_ma_scan.py --codes 600674.SH,600519.SH --json
-    py -3.13 obv_ma_scan.py --universe 5 --min-score 75 --out D:\\tmp\\scan.csv
+    py -3.13 obv_ma_scan.py --universe 5 --min-score 75 --out scan.csv
     py -3.13 obv_ma_scan.py --codes 881380.SH,881459.SH --sector   # 板块指数模式
 """
 
@@ -14,26 +14,24 @@ from __future__ import annotations
 
 import argparse
 import csv
-import io
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
-TQ_PATH = os.environ.get("TDX_TQ_PATH", r"D:\new_tdx_mock\PYPlugins\sys")
+def _connect(strategy_path=__file__):
+    tq_path = os.environ.get("TDX_TQ_PATH")
+    if tq_path:
+        sys.path.insert(0, os.path.expanduser(tq_path))
+    try:
+        from tqcenter import tq
+    except ImportError as exc:
+        raise SystemExit("本地模式需要 Windows 通达信 TQ 终端及其 Python 依赖。请设置 TDX_TQ_PATH 指向含 tqcenter 的目录。") from exc
 
-# tqcenter 内部 print 带 emoji，GBK stdout 下会 UnicodeEncodeError 直接崩，必须先换掉
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
-
-
-def _connect():
-    if TQ_PATH not in sys.path:
-        sys.path.insert(0, TQ_PATH)
-    from tqcenter import tq  # type: ignore[import-not-found]
-
-    tq.initialize(__file__)
+    tq.initialize(strategy_path)
     return tq
 
 
@@ -183,6 +181,13 @@ def score_one(code, close, ma, obv, maobv, volume=None, amount=None, sector=Fals
 _CLOUD_ENDPOINT = "http://tdxhub.icfqs.com:7615/TQLEX"
 
 
+class CloudAuthError(RuntimeError):
+    """TDX rejected an anonymous or authenticated request."""
+
+
+AUTH_HINT = "云端接口拒绝访问，请检查权限或设置有效的 TDX_API_TOKEN 或 TDX_API_KEY。"
+
+
 def _cloud_token():
     for key in ("TDX_API_TOKEN", "TDX_API_KEY"):
         v = os.environ.get(key)
@@ -201,17 +206,32 @@ def _cloud_token():
             except Exception:
                 pass
             cand = os.path.join(cand, "..")
-    raise SystemExit("[cloud] 未找到 TDX_API_TOKEN/TDX_API_KEY（环境变量或 .mcp.json）")
+    return None
 
 
 def _cloud_post(token, entry, body):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["token"] = token
     req = urllib.request.Request(
         f"{_CLOUD_ENDPOINT}?Entry={entry}",
         data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json", "token": token},
-        method="POST")
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode("utf-8", "ignore"))
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            text = response.read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            raise CloudAuthError(AUTH_HINT) from exc
+        raise
+    if text.strip().lower().startswith(("401 need login", "need login")):
+        raise CloudAuthError(AUTH_HINT)
+    payload = json.loads(text)
+    if isinstance(payload, dict) and str(payload.get("ErrorCode", "")) in ("401", "403"):
+        raise CloudAuthError(AUTH_HINT)
+    return payload
 
 
 def _sma(seq, n, back=0):
@@ -280,6 +300,8 @@ def fetch_chunk_cloud(codes, count, workers=6):
         for f in as_completed(futs):
             try:
                 code, data, name = f.result()
+            except CloudAuthError:
+                raise
             except Exception as exc:  # noqa: BLE001
                 print(f"[cloud warn] {futs[f]}: {exc!r}", file=sys.stderr)
                 continue
@@ -354,7 +376,7 @@ def main():
     ap.add_argument("--json", action="store_true", help="以 JSON 打印（个股诊断用）")
     ap.add_argument("--channel", choices=["local", "cloud"], default="local",
                     help="数据通道：local=tqcenter 本地终端（默认，支持 --universe）；"
-                         "cloud=tdxhub 云端（只需 token，不支持 --universe，用 --codes/--codes-file）")
+                         "cloud=tdxhub 云端（按上游权限使用可选 token，不支持 --universe，用 --codes/--codes-file）")
     ap.add_argument("--codes-file", help="清单文件（每行一个代码，# 注释），cloud 模式批量入口")
     args = ap.parse_args()
 
@@ -363,7 +385,6 @@ def main():
             ap.error("--channel cloud 不支持 --universe（云端无股票池接口）；用 --codes / --codes-file")
         if args.sector:
             print("[cloud] 提示：云端通道 OBV 与 Volume 同源自算，无需 --sector", file=sys.stderr)
-        token = _cloud_token()
         names = {}
         if args.codes:
             codes = [c.strip() for c in args.codes.split(",") if c.strip()]
@@ -448,7 +469,9 @@ def _finish(rows, args):
                              -r["obv_pos_pct"], r["bias20_pct"]))
 
     if args.out and rows:
-        with open(args.out, "w", newline="", encoding="utf-8-sig") as fh:
+        path = Path(args.out).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", newline="", encoding="utf-8-sig") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
             w.writeheader()
             w.writerows(rows)
@@ -476,4 +499,9 @@ def _finish(rows, args):
 
 
 if __name__ == "__main__":
-    main()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        main()
+    except CloudAuthError as exc:
+        raise SystemExit(str(exc)) from None

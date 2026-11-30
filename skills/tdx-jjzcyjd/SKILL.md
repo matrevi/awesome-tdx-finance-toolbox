@@ -1,6 +1,6 @@
 ---
-name: 基金重仓拥挤度
-description: 用于基金重仓股拥挤度分析，聚焦机构行为 / 拥挤交易 / 风险管理 / 组合研究。适合判断某只基金重仓股到底是机构共识优质资产，还是已经过度拥挤、稍有不及预期就容易踩踏的标的。常用工具包括 `tdx-main-position`、`tdx-shareholder-research`、`tdx_quotes`、`tdx_kline`、`tdx_api_data`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]
+name: tdx-jjzcyjd
+description: 基金重仓拥挤度。用于基金重仓股拥挤度分析，聚焦机构行为 / 拥挤交易 / 风险管理 / 组合研究。适合判断某只基金重仓股到底是机构共识优质资产，还是已经过度拥挤、稍有不及预期就容易踩踏的标的。常用工具包括 `tdx-main-position`、`tdx-shareholder-research`、`tdx_quotes`、`tdx_kline`、`tdx_api_data`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]
 ---
 
 # 基金重仓拥挤度

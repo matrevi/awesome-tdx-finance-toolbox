@@ -1,6 +1,6 @@
 ---
 name: tdx-intraday-tracking
-description: 基于 tdx-finance-mcp 对单只A股做盘中/收盘跟踪，覆盖实时盘口、5分钟分时结构、MA/MACD/KDJ 与 OBV 海峡体系四象限、T+1 资金流向、关键位与情景应对。用户说"跟踪分析""盘中跟踪""早盘收盘/午盘/尾盘看看""实时盘口""分时结构"分析某只个股时使用。不用于批量自选股扫描（用 tdx-obv-zxg-analysis）、深度研报（tdx-ggtzljyj）或交易计划生成（tdx-trade-plan）。
+description: 基于 tdx-finance-mcp 对单只A股做盘中/收盘跟踪，覆盖实时盘口、5分钟分时结构、MA/MACD/KDJ 与 OBV 海峡体系四象限、T+1 资金流向、关键位与情景应对。用户说"跟踪分析""盘中跟踪""早盘收盘/午盘/尾盘看看""实时盘口""分时结构"分析某只个股时使用。不用于批量自选股扫描（用 tdx-obv-ma-strategy）、深度研报（tdx-ggtzljyj）或交易计划生成（tdx-trade-plan）。
 ---
 
 # 单股盘中跟踪分析
@@ -16,9 +16,9 @@ description: 基于 tdx-finance-mcp 对单只A股做盘中/收盘跟踪，覆盖
 
 **不适用**
 
-- 批量自选股扫描 → 使用 `tdx-obv-zxg-analysis`（tqcenter 直连 + `obv_zxg_analysis.py`）
+- 批量自选股扫描 → 使用 `tdx-obv-ma-strategy`（本地 `--universe 0` 或云端 `--codes-file`）
 - 券商风格深度研报 → `tdx-ggtzljyj`；生成买卖点交易计划 → `tdx-trade-plan`
-- 本技能所有数据只允许来自 **tdx-finance-mcp** 的 6 个工具，禁止换用其他通达信 MCP 实现
+- 本技能所有数据只允许来自 **tdx-finance-mcp** 的行情工具，禁止换用其他通达信 MCP 实现
 
 ---
 
@@ -67,11 +67,11 @@ description: 基于 tdx-finance-mcp 对单只A股做盘中/收盘跟踪，覆盖
 
 ### 第三步：技术指标（必须脚本计算，禁止心算）
 
-把日 K 返回保存为临时文件（或 stdin），调用技能脚本：
+用 Node.js 22.16.0 或更高版本运行技能脚本。以当前 SKILL.md 所在目录的绝对路径替换示例中的 skill-dir，把日 K 返回保存到可写目录的临时文件或通过 stdin 传入。
 
 ```bash
-node skills/tdx-intraday-tracking/scripts/indicators.mjs kline.txt
-# 输出 JSON：ma{5,10,20,60}、maAlignment、macd{dif,dea,bar}、kdj{k,d,j}、
+node "/path/to/skill-dir/scripts/indicators.mjs" "/path/to/writable/kline.txt"
+# 输出 JSON：ma{ma5,ma10,ma20,ma60}、maAlignment、macd{dif,dea,bar}、kdj{k,d,j}、
 #           obv{level,net20,net60}、volume{today,avg60,ratioVsAvg60}、quadrant、recent6
 ```
 

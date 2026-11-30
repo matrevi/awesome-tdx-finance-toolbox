@@ -1,17 +1,12 @@
 # -*- coding: utf-8 -*-
 """温氏股份 300498.SZ：OBV 明细核对（近12根）+ 实时快照。走 obv_ma_scan 同款 tqcenter 直连。"""
-import io
-import os
 import sys
 
-TQ_PATH = os.environ.get("TDX_TQ_PATH", r"D:\new_tdx_mock\PYPlugins\sys")
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
-if TQ_PATH not in sys.path:
-    sys.path.insert(0, TQ_PATH)
-from tqcenter import tq  # noqa: E402
+from obv_ma_scan import _connect
 
-tq.initialize(__file__)
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+tq = _connect(__file__)
 
 
 def vals(line):

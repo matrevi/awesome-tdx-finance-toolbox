@@ -1,5 +1,5 @@
 # 纯标准库读取 xlsx → 每个 sheet 导出 CSV（UTF-8 BOM）。环境无 openpyxl 时使用。
-# 用法：py -3.13 _xlsx_read.py <xlsx> <输出目录>    （_backfill_xlsx.py 读 %TEMP%\xlsx_dump）
+# 用法：py -3.13 _xlsx_read.py <xlsx> <输出目录>
 import csv, os, re, sys, zipfile
 import xml.etree.ElementTree as ET
 

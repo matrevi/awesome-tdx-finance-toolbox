@@ -1,9 +1,9 @@
 ---
 name: tdx-yijinerb-daban
-description: 用于筛选"首板涨停、次日最可能晋级二板（一进二）"的标的。采样池=上一交易日首板涨停股，池子小、可逐只深度分析。支持两种运行时段——盘后（收盘时段）：从当日首板池+封板质量+板块梯队+资金，选出次日竞价重点监测股；次日 9:25-9:29 竞价窗口：对监测池实时取竞价数据，定出最终一进二标的。Use when 用户提到 一进二、首板进二板、昨日涨停今天打、连板打板、二板候选、晋级概率、盘后选监测股、次日重点监测、首板池 等场景。仅做主板10%涨跌停个股。基于本地通达信 tqcenter 数据通道，需终端已启动，无需 token。本文件为 TDX Finance MCP 插件技能版（源：Claude Code 本地技能 daban-yijinerb），数据通道与脚本与本地产物一致。
+description: 用于筛选"首板涨停、次日最可能晋级二板（一进二）"的标的。采样池=上一交易日首板涨停股，池子小、可逐只深度分析。支持两种运行时段——盘后（收盘时段）：从当日首板池+封板质量+板块梯队+资金，选出次日竞价重点监测股；次日 9:25-9:29 竞价窗口：对监测池实时取竞价数据，定出最终一进二标的。当用户提到 一进二、首板进二板、昨日涨停今天打、连板打板、二板候选、晋级概率、盘后选监测股、次日重点监测、首板池 等场景。仅做主板10%涨跌停个股。支持标准库 Python 云端模式 A 和 Windows 通达信 TQ 本地模式 A、模式 B 及回测。
 ---
 
-# 一进二量化打板（盘后建池 + 次日竞价定夺 · 本地通道）
+# 一进二量化打板（盘后建池 + 次日竞价定夺）
 
 ## 为什么聚焦一进二（设计前提）
 
@@ -17,9 +17,15 @@ description: 用于筛选"首板涨停、次日最可能晋级二板（一进二
 
 时段判断：盘后/收盘/"选监测股"→模式A；竞价/早盘/"今天打哪只"→模式B（无现成监测池则先跑模式A 再进竞价）。
 
-## ⚠️ 数据能力声明（本地通道 v3.3）
+## 运行环境及输出
 
-## ☁️ 云端通道（tdx-finance-mcp 同源，无需本地终端）
+以当前 SKILL.md 所在目录的绝对路径替换示例中的 `/path/to/skill-dir`。输出默认保存在 `~/.tdx-finance/tdx-yijinerb-daban/`。将 `TDX_STRATEGY_OUTPUT_DIR` 设置为可写的绝对目录，可让本地和云端使用同一份输出和 `history/`。升级时可将该变量指向旧输出目录，继续读取已有的 `modeA-pool.json` 和 `history/`。模式 B 可用 `--pool=<文件路径>` 另选监测池。
+
+本地模式 A、模式 B、回测和实时跟踪需要 Windows 上运行的通达信 TQ 终端及其兼容 Python 和 tqcenter 依赖（如 pandas，由终端版本决定）。将 `TDX_TQ_PATH` 指向含 `tqcenter` 的实际目录或预先配置 Python 导入路径。示例使用 `py -3.13`，请按终端要求选择解释器。离线评分自检只用 Python 标准库。独立研究脚本 `_regime_study.py` 和 `_regime_analyze.py` 另需 pandas。
+
+## 云端模式 A
+
+使用 Python 3.9 或更高版本的标准库，Windows 可用 `py -3.13`。云端通道支持匿名尝试。若上游要求鉴权，将有效的 `TDX_API_TOKEN`（或 `TDX_API_KEY`）传给脚本进程。旧配置也支持向上查找 `.mcp.json` 中的 `tdx-finance-mcp.env.TDX_API_TOKEN`。
 
 `scripts/run_modeA_cloud.py`：涨停池/封板明细/涨停原因改走 screener 路由（JNLPSE:wendaQuery，
 一条查询自带 首封时间/开板次数/封单额/最大封单额/封成比/板型/几天几板/原生涨停原因——字段比本地 ZDT 全），
@@ -27,7 +33,7 @@ description: 用于筛选"首板涨停、次日最可能晋级二板（一进二
 默认剔 ST/20cm/连板；产出三件套与本地版同构（modeB 可读）。
 
 ```
-py -3.13 scripts/run_modeA_cloud.py --top=20      # 盘后建池，token 同 .mcp.json / TDX_API_TOKEN
+python3 "/path/to/skill-dir/scripts/run_modeA_cloud.py" --top=20
 ```
 
 对照实测（2026-10-23）：云端池 53 只 vs 本地 52（screener 84 vs B007 82，口径±2）；湘佳封流比 7.22%/封成比 276.1 两通道一致；
@@ -35,7 +41,9 @@ py -3.13 scripts/run_modeA_cloud.py --top=20      # 盘后建池，token 同 .mc
 差异：市场环境仅 涨停/跌停 家数（简化口径，闸门 GATE_DT 照用），完整 regime 需终端本地版。
 
 
-- 数据全部来自**本地通达信终端**（tqcenter 直连，Python 脚本，无需 token/云端服务）。前提：终端已启动。
+## 本地数据能力
+
+- 本地数据来自**通达信 TQ 终端**（tqcenter 直连，Python 脚本，无需 token/云端服务）。前提：终端已启动。
 - **涨停池**：内置条件选股公式 `B007 沪深京涨跌停选股` 跑全A → 逐只用日K验证"确为首板（非二板及以上）"。
 - **封板明细**（首封时间/开板次数/最大封单）：`get_zdt_data` 涨跌停接口；封单为量（手）×涨停价换算金额。
 - **题材/涨停原因**：云端"涨停原因"接口本地无等价物 → 用 `get_relation` **概念板块近似**，输出标注 `themeSource=concept-approx`，**不臆造**。
@@ -47,17 +55,17 @@ py -3.13 scripts/run_modeA_cloud.py --top=20      # 盘后建池，token 同 .mc
 
 - `scripts/run_modeA.py`（盘后建池）：B007 取当日涨停 → 日K验证首板 → 封板质量评分（封流比为主指标 + 封成比 + 开板次数 + 首封时间 + 板型）→ 输出 `modeA-result.md`（人读）、`modeA-pool.json`（**全量字段**，供模式B 读取）与 `modeA-features.csv`（**扁平特征表**，按日归档 `history/`）。
   ```
-  py -3.13 scripts/run_modeA.py --top=20
+  py -3.13 "/path/to/skill-dir/scripts/run_modeA.py" --top=20
   ```
 - `scripts/run_modeB.py`（次日 9:25-9:29 竞价定夺）：读 `modeA-pool.json` → 逐只取实时竞价快照 → 竞价评分（高开+委比）+ 可成交性（`Now>=ZTPrice` 判顶一字买不进）+ 板块梯队身位（概念聚类排龙头/卡位/跟风）→ 综合分选最终标的 → `modeB-result.md` + `modeB-features.csv`。市场闸门触发自动停做（盘后跌停≥8 或 池均高开≤1.3%）。
   ```
-  py -3.13 scripts/run_modeB.py --top=10
+  py -3.13 "/path/to/skill-dir/scripts/run_modeB.py" --top=10
   ```
 - `scripts/backtest.py`（攒够 ≥5 交易日跑）：读 `history/*/modeA-pool.json` + 日K回补 T+1/T+2/T+3 → `backtest-samples.csv`（分析主表）+ `backtest-report.md`。
   ```
-  py -3.13 scripts/backtest.py
+  py -3.13 "/path/to/skill-dir/scripts/backtest.py"
   ```
-- 回归测试（离线，不联网不连终端）：`py -3.13 scripts/test_scoring.py` → 应 **60/60 全过**。
+- 回归测试（离线，不联网不连终端）：`python3 "/path/to/skill-dir/scripts/test_scoring.py"` → 应 **60/60 全过**。
 
 > 阈值已按 442 只首板真实分布校准（v3.2.4）：封流比 ≥1.5%极硬/0.8-1.5%硬/0.4-0.8%中/<0.4%近淘汰；卡位身位 -10 强降权（0/25 连板）。**v3.3.2（219 样本回测）**：封成比改四档 ≥32 +10 / 16-32 +6 / 8-16 +2 / <8 0；开板 1-2 次不扣分、≥3 次固定 −4。
 
@@ -71,15 +79,15 @@ py -3.13 scripts/run_modeA_cloud.py --top=20      # 盘后建池，token 同 .mc
 
 ## Workflow — 模式A（盘后：跑脚本 + 解读监测池）
 
-1. 跑 `py -3.13 scripts/run_modeA.py`（约 1-2 分钟，几十只首板）。
+1. 跑 `py -3.13 "/path/to/skill-dir/scripts/run_modeA.py"`（约 1-2 分钟，几十只首板）。
 2. 脚本自动完成：B007 全A选股 → 剔非主板/ST → 日K验证首板 → ZDT 明细（首封时间/开板次数/封单）→ 快照（封流比/委比/市值）→ 概念板块题材近似 → 打分排序 → 落盘三件套。
 3. 解读 `modeA-result.md` 并按 Output Rules 向用户汇报：验证通过清单、监测股清单（每只标注：代码|名称|封板质量|题材与身位|监测理由|**次日竞价要盯什么**）、排雷剔除说明、一句话准备结论 + 风险提示。
 4. 若脚本输出"未取得涨停清单/无首板"：先确认终端在跑、当日是否交易日，盘后数据未更新时可稍后重跑。
 
 ## Workflow — 模式B（次日 9:25-9:29 竞价：定夺）
 
-1. 载入模式A 监测池（`--pool=` 指定，默认 `modeA-pool.json`）。非 9:25-9:29 窗口运行要提示数据非竞价口径。
-2. 跑 `py -3.13 scripts/run_modeB.py`。脚本自动完成：市场闸门（v3.3.3：模式A 盘后跌停家数 ≥8 **或** 监测池竞价平均高开 ≤1.3% → **直接停做**；涨停家数仅展示，原「<40 停做」回测无效已删）→ 逐只竞价快照（高开 4.5-7% 黄金区、竞价量、五档委比）→ 可成交性（顶一字买不进标注"仅监测"）→ 概念聚类身位（龙头+15/卡位-10/跟风+2）→ 单日仅取 1 只最高分可成交标的。
+1. 载入模式A 监测池（`--pool=` 指定，默认读取输出目录的 `modeA-pool.json`）。非 9:25-9:29 窗口运行要提示数据非竞价口径。
+2. 跑 `py -3.13 "/path/to/skill-dir/scripts/run_modeB.py"`。脚本自动完成：市场闸门（v3.3.3：模式A 盘后跌停家数 ≥8 **或** 监测池竞价平均高开 ≤1.3% → **直接停做**；涨停家数仅展示，原「<40 停做」回测无效已删）→ 逐只竞价快照（高开 4.5-7% 黄金区、竞价量、五档委比）→ 可成交性（顶一字买不进标注"仅监测"）→ 概念聚类身位（龙头+15/卡位-10/跟风+2）→ 单日仅取 1 只最高分可成交标的。
 3. 按七段 Output Rules 汇报（见下）。
 
 ## Output Rules
@@ -103,7 +111,7 @@ py -3.13 scripts/run_modeA_cloud.py --top=20      # 盘后建池，token 同 .mc
 
 | 项 | 云端版 | 本地版 |
 |---|---|---|
-| 数据源 | tdxhub 云端 API + token | 本地通达信终端（tqcenter） |
+| 数据源 | tdxhub 云端 API（按上游要求鉴权） | 本地通达信终端（tqcenter） |
 | 涨停原因/题材 | NLP 接口原文 | 概念板块近似（标注） |
 | 竞价量比 LB | 接口字段 | 缺失→评分项跳过（满分 70） |
 | 封成比 fcb | 接口口径 | 自算 封单额/成交额 |

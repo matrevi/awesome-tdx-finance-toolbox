@@ -1,6 +1,6 @@
-﻿---
-name: 板块估值
-description: 使用 `tdx_api_data` 查询板块估值对比和历史估值走势，优先依赖 `entry + queryType` 自动推导结构化结果。
+---
+name: tdx-board-valuation
+description: 板块估值。使用 `tdx_api_data` 查询板块估值对比和历史估值走势，优先依赖 `entry + queryType` 自动推导结构化结果。
 ---
 
 # TDX Board Valuation

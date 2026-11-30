@@ -12,8 +12,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scoring import (BID_COLS, GATE_DT, GATE_POOL_GAP, auction_score, cluster_position, csv_esc, regime_gate,
                      tradable_b)
 import common
+from state_paths import output_path, input_path
 
-POOLF = "modeA-pool.json"
+POOLF = input_path("modeA-pool.json")
 TOP = 10
 for a in sys.argv[1:]:
     if a.startswith("--pool="):
@@ -26,7 +27,7 @@ HIST = None
 
 def ensure_hist(date_key):
     global HIST
-    d = os.path.join("history", date_key)
+    d = output_path("history", date_key)
     try:
         os.makedirs(d, exist_ok=True)
         HIST = d
@@ -35,7 +36,9 @@ def ensure_hist(date_key):
 
 
 def write_both(name, content):
-    with open(name, "w", encoding="utf-8") as f:
+    path = output_path(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
         f.write(content)
     if HIST:
         try:

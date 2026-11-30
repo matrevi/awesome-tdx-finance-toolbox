@@ -1,6 +1,6 @@
 ---
-name: 机构持仓股东分析
-description: 用于机构持仓与十大股东分析,聚焦股东结构 / 机构动向 / 个股深度研究。本技能适用于用户问题回答、报告撰写、金融类内容输出等场景。由于报告内容较为详尽,不适合用于简短对话场景。信息获取可使用工具中的`tdx-main-position` 、`tdx_quotes`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`和`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yjyg")`,通过合理的关键词或关键词组合进行调用。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]用户希望通过十大股东、机构持仓、持股集中度变化,判断:资金进出方向、筹码稳定程度、机构对中长期逻辑的认可度。
+name: tdx-jgccgdfx
+description: 机构持仓股东分析。用于机构持仓与十大股东分析,聚焦股东结构 / 机构动向 / 个股深度研究。本技能适用于用户问题回答、报告撰写、金融类内容输出等场景。由于报告内容较为详尽,不适合用于简短对话场景。信息获取可使用工具中的`tdx-main-position` 、`tdx_quotes`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`和`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yjyg")`,通过合理的关键词或关键词组合进行调用。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]用户希望通过十大股东、机构持仓、持股集中度变化,判断:资金进出方向、筹码稳定程度、机构对中长期逻辑的认可度。
 ---
 
 # 机构持仓股东分析
@@ -21,13 +21,13 @@ description: 用于机构持仓与十大股东分析,聚焦股东结构 / 机构
 ## 调用tool
 
 **优先使用工具**:
-1. **tdx-main-position** (通过 tdx_api_date) - 获取详细的机构持仓数据
+1. **tdx-main-position** (通过 tdx_api_data) - 获取详细的机构持仓数据
 2. tdx_quotes - 获取实时行情和财务数据
 3. tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd") - 查询相关资讯
 4. tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yjyg") - 查询公告信息
 
 **⚠️ 重要提示**:
-- **必须优先使用 tdx-main-position** (tdx_api_date) 获取机构持仓数据
+- **必须优先使用 tdx-main-position** (tdx_api_data) 获取机构持仓数据
 - **禁止使用 tdx_indicator_select** 查询股东数据（数据不完整，无法获取历史变化）
 - tdx_indicator_select 仅可用于查询基本行情信息，不可用于股东结构分析
 
@@ -93,7 +93,7 @@ description: 用于机构持仓与十大股东分析,聚焦股东结构 / 机构
 
 **第一步: 获取可用报告期列表**
 ```
-使用 tdx_api_date 查询:
+使用 tdx_api_data 查询:
 - entry: "TdxSharePCCW.tdxf10_gg_comreq"
 - params: ["jgcg", "股票代码"]
 - 返回可用的报告期列表(通常6个:最新年报+之前5个季度)
@@ -235,7 +235,7 @@ description: 用于机构持仓与十大股东分析,聚焦股东结构 / 机构
 - **表格格式规范**：第一列尽量不换行（用简短词语或符号），保持表格紧凑可读
 
 **⚠️ 特别注意**:
-1. **必须使用 tdx-main-position (tdx_api_date)** 获取机构持仓数据
+1. **必须使用 tdx-main-position (tdx_api_data)** 获取机构持仓数据
 2. **禁止使用 tdx_indicator_select** 查询股东数据（数据不完整）
 3. **正确解读机构家数变化**: Q1/Q3家数减少是正常的季节性现象
 4. **重点观察指标**: 持股比例、持股市值、持股数量的变化趋势
@@ -335,8 +335,8 @@ tdx_indicator_select(message="603338 十大股东 持股比例")
 
 **正确做法**:
 ```python
-# 使用 tdx-main-position skill (通过 tdx_api_date)
-tdx_api_date(mode="code-date-range-page", 
+# 使用 tdx-main-position skill (通过 tdx_api_data)
+tdx_api_data(mode="code-date-range-page",
             entry="TdxSharePCCW.tdxf10_gg_gdyj",
             code="603338",
             fixedTag="jgcg",
@@ -383,7 +383,7 @@ tdx_api_date(mode="code-date-range-page",
 
 ```python
 # 1. 先查询可用报告期列表
-tdx_api_date(
+tdx_api_data(
     mode="raw",
     entry="TdxSharePCCW.tdxf10_gg_comreq",
     params=["jgcg", "股票代码"]

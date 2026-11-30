@@ -1,9 +1,11 @@
-﻿---
-name: 查询公司信息
-description: 使用 `tdx_api_data` 查询公司信息，优先依赖 `entry + fixedTag` 自动推导结构化结果，统一覆盖公司概要、基本情况、发行交易、董监高和参控股公司。
+---
+name: tdx-company-info
+description: 查询公司信息。使用 `tdx_api_data` 查询公司信息，优先依赖 `entry + fixedTag` 自动推导结构化结果，统一覆盖公司概要、基本情况、发行交易、董监高和参控股公司。
 ---
 
 # TDX Company Info
+
+中文名称：查询公司信息。
 
 ## 何时使用
 

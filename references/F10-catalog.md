@@ -1,11 +1,11 @@
 # F10 数据清单（tdx_api_data 自动路由表）
 
-> 本表 1:1 对应 `index.js` 的 `STRUCTURED_ROUTE_REGISTRY`。`tdx_api_data` 传入 `entry` + 对应判别参数（`fixedTag` / `queryKey` / `branch` / `queryType`）即自动推导 mode 与响应转换 preset，无需手写 mode。
+> 本表 1:1 对应 [路由注册表](../src/tdx/f10/routes/registry.js)中的 `STRUCTURED_ROUTE_REGISTRY`。`tdx_api_data` 传入 `entry` + 对应判别参数（`fixedTag` / `queryKey` / `branch` / `queryType`）即自动推导 mode 与响应转换 preset，无需手写 mode。
 
 - 上游 entry 数：**29**
-- 数据路由数：**72**（`full` 已纳入自动推导校验 54 条；`partial` 18 条，未命中判别值时需显式传 mode）
+- 数据路由数：**73**（`full` 已纳入自动推导校验 55 条；`partial` 18 条，未命中判别值时需显式传 mode）
 - 服务器：tdxhub.icfqs.com:7615/TQLEX
-- 逐条核验：`node test/probe-f10.mjs`（需环境变量 TDX_API_KEY）
+- 逐条核验：`node tests/probe-f10.mjs`（按上游鉴权要求设置 TDX_API_KEY 或 TDX_API_TOKEN）
 
 ## 模块概览
 
@@ -15,10 +15,10 @@
 | 股本股东 | 17 |
 | 交易资金 | 10 |
 | 财务报表 | 8 |
-| 估值研报 | 4 |
+| 估值研报 | 5 |
 | 分红融资 | 13 |
 | 题材行业板块 | 13 |
-| **合计** | **72** |
+| **合计** | **73** |
 
 ## 公司资料（7）
 
@@ -82,11 +82,12 @@
 | `TdxShareCW.ph_agf10_jyfx` | fixedTag=00202 | 主营构成 | full |
 | `TdxSharePCCW.tdxf9_ag_cwsj_yjyj` | (无判别) | 业绩预警/预告 | full |
 
-## 估值研报（4）
+## 估值研报（5）
 
 | entry | 判别参数 | 数据项 | 覆盖 |
 |---|---|---|---|
 | `TdxSharePCCW.tdxf10_gg_ybpj` | fixedTag=yzyq | 研报评级一致预期 | full |
+| `TdxSharePCCW.tdxf10_gg_ybpj` | fixedTag=yjyg | 业绩预告 | full |
 | `TdxShareCW.ph_agf10_hypm` | queryKey=00102 | 行业财务排名 | partial |
 | `TdxShareCW.ph_agf10_hypm` | queryKey=00105 | 行业估值排名 | partial |
 | `TdxShareCW.ph_agf10_gzfx` | (无判别) | 估值历史 | full |

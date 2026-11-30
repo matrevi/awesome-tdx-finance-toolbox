@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
@@ -74,3 +73,10 @@ config.json
 
 # 构建产物
 *.zip
+
+# Python skill caches
+__pycache__/
+*.pyc
+
+# Staged native distributions
+.tdx-dist-*/

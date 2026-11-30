@@ -1,9 +1,11 @@
-﻿---
-name: 查询个股交易相关数据
-description: 使用 `tdx_api_data` 查询交易相关数据，优先依赖 `entry + fixedTag` 自动推导结构化结果。
+---
+name: tdx-trading-info
+description: 查询个股交易相关数据。使用 `tdx_api_data` 查询交易相关数据，优先依赖 `entry + fixedTag` 自动推导结构化结果。
 ---
 
 # TDX Trading Info
+
+中文名称：查询个股交易相关数据。
 
 ## 何时使用
 

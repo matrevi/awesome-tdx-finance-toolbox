@@ -1,9 +1,11 @@
 ---
-name: 生成交易计划
-description: 用于买卖点与交易计划生成，聚焦交易决策 / 技术与资金共振 / 计划管理。用户已经选好股票，但不知道该怎么做计划：在哪买、在哪加减仓、何时止盈止损、什么条件触发离场。
+name: tdx-trade-plan
+description: 生成交易计划。用于买卖点与交易计划生成，聚焦交易决策 / 技术与资金共振 / 计划管理。用户已经选好股票，但不知道该怎么做计划：在哪买、在哪加减仓、何时止盈止损、什么条件触发离场。
 ---
 
 # 买卖点交易计划
+
+中文名称：生成交易计划。
 
 **Skill 分类**  
 交易决策 / 技术与资金共振 / 计划管理
@@ -48,7 +50,7 @@ tdx_quotes(code=板块代码, setcode="1", hasHQInfo="1", hasExtInfo="1")
 
 **个股基本面（支撑交易逻辑）：**
 # 利润表（业绩）
-tdx_income_statement(code=股票代码)
+tdx_api_data(entry="TdxShareCW.ph_agf10_cw_lyb", fixedTag="00101", code=股票代码)
 
 # 股东变化（资金面）
 tdx_indicator_select(message="股票名称 股东指标")

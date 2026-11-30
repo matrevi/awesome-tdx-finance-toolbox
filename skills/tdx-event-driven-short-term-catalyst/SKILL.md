@@ -1,9 +1,11 @@
 ---
-name: 事件驱动与短线催化分析
-description: 用于事件驱动与短线催化分析，聚焦事件驱动 / 短线交易 / 预期差博弈。适合判断某只股票在未来 3 到 10 个交易日内是否存在交易价值、催化强弱、持续性与风险。常用工具包括 `tdx_quotes`、`tdx_kline`、`tdx_api_data`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]
+name: tdx-event-driven-short-term-catalyst
+description: 事件驱动与短线催化分析。用于事件驱动与短线催化分析，聚焦事件驱动 / 短线交易 / 预期差博弈。适合判断某只股票在未来 3 到 10 个交易日内是否存在交易价值、催化强弱、持续性与风险。常用工具包括 `tdx_quotes`、`tdx_kline`、`tdx_api_data`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`。[已切换为 F10 替代方案：Wenda 接口需要独立浏览器登录 Session，当前使用 F10 数据作为替代方案（覆盖 80% 功能）]
 ---
 
 # 事件驱动短线催化
+
+中文名称：事件驱动与短线催化分析。
 
 **Skill 分类**
 事件驱动 / 短线交易 / 预期差博弈

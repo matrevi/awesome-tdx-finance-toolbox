@@ -1,9 +1,11 @@
-﻿---
-name: 查询股东信息
-description: 使用 `tdx_api_data` 查询个股股东研究数据，优先依赖 `entry + fixedTag` 自动推导结构化结果，统一覆盖控股股东、股东人数、排名和前十大股东信息。
+---
+name: tdx-shareholder-research
+description: 查询股东信息。使用 `tdx_api_data` 查询个股股东研究数据，优先依赖 `entry + fixedTag` 自动推导结构化结果，统一覆盖控股股东、股东人数、排名和前十大股东信息。
 ---
 
 # TDX Shareholder Research
+
+中文名称：查询股东信息。
 
 ## 何时使用
 

@@ -1,6 +1,6 @@
 ---
-name: 每日投研简报
-description: 用于每日投研简报，市场观察，聚焦投研信息整合 / 日报 / 决策支持。本技能适用于用户问题回答、报告撰写、金融类内容输出等场景。由于报告内容较为详尽，不适合用于简短对话场景。信息获取可使用工具中的`tdx_quotes`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`，通过合理的关键词或关键词组合进行调用。
+name: tdx-mrtyjb
+description: 每日投研简报。用于每日投研简报，市场观察，聚焦投研信息整合 / 日报 / 决策支持。本技能适用于用户问题回答、报告撰写、金融类内容输出等场景。由于报告内容较为详尽，不适合用于简短对话场景。信息获取可使用工具中的`tdx_quotes`、`tdx_api_data(entry="tdxf10_gg_ybpj", fixedTag="yzyq")`、`tdx_api_data(entry="tdxf10_gg_rdtc", fixedTag="sjcd")`，通过合理的关键词或关键词组合进行调用。
 ---
 
 # 每日投研简报

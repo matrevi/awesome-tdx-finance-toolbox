@@ -2,6 +2,8 @@
 """一进二打板股盘中跟踪：30s 轮询，仅状态迁移时输出事件行 + 每10分钟心跳一行。
 事件：封板⚡ / 炸板⚠ / 逼近涨停(距板≤1.5%) / 深回落(当日涨幅<-3% 或 跌破竞价开盘价3%)。
 首轮为基线不报事件。终端断连连续3次报一次故障行。"""
+import argparse
+import json
 import sys
 import os
 import time
@@ -9,13 +11,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
-
-WATCH = ["601999.SH", "600202.SH", "002792.SZ", "002238.SZ", "002565.SZ", "603138.SH"]  # 出版传媒/哈空调/通宇通讯/天威视讯/顺灏股份/海量数据
-
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "modeA-pool-20261021.json"), encoding="utf-8") as f:
-    pool_data = json_load = __import__("json").load(f)
-meta = {p["code"]: p for p in pool_data.get("pool") or []}
-
+from state_paths import input_path
 
 def say(msg):
     print(msg, flush=True)
@@ -25,9 +21,9 @@ def now_hm():
     return datetime.now().strftime("%H:%M:%S")
 
 
-def snap():
+def snap(watch):
     out = {}
-    for full in WATCH:
+    for full in watch:
         s = common.fetch_raw_snapshot(full)
         if not s:
             out[full] = None
@@ -48,30 +44,32 @@ def snap():
     return out
 
 
-def line(full, d):
-    p = meta.get(full.split(".")[0]) or {}
-    nm = p.get("name") or full
-    if d is None:
-        return f"{now_hm()} ? {full} 快照失败"
-    return (f"{now_hm()} {full} {nm} {d['now']} {d['pct']:+.2f}%"
-            + (f" 距板{d['gap_zt']:.1f}%" if d["gap_zt"] is not None else "")
-            + (" 已封板" if d["sealed"] else (f" 委比{d['wtb']:+.0f}" if d["wtb"] is not None else "")))
-
-
 def main():
+    parser = argparse.ArgumentParser(description="跟踪监测池中的股票")
+    parser.add_argument("--pool", default=input_path("modeA-pool.json"))
+    parser.add_argument("--codes", help="可选，按逗号分隔的带市场后缀的代码")
+    args = parser.parse_args()
+    with open(args.pool, encoding="utf-8") as f:
+        pool = json.load(f).get("pool") or []
+    meta = {p["code"]: p for p in pool}
+    watch = [code.strip() for code in args.codes.split(",") if code.strip()] if args.codes else [
+        common.full_code(p["code"], p.get("setcode")) for p in pool
+    ]
+    if not watch:
+        parser.error("监测池为空")
     common.init_tq()
     try:
-        common.init_tq().subscribe_hq(stock_list=WATCH)
+        common.init_tq().subscribe_hq(stock_list=watch)
     except Exception:
         pass
-    say(f"[跟踪启动 {now_hm()}] 盯 {'、'.join(meta.get(c.split('.')[0], {}).get('name', c) for c in WATCH)}")
+    say(f"[跟踪启动 {now_hm()}] 盯 {'、'.join(meta.get(c.split('.')[0], {}).get('name', c) for c in watch)}")
     prev = {}
     fail_streak = 0
     last_hb = 0
     while True:
-        cur = snap()
+        cur = snap(watch)
         fails = sum(1 for v in cur.values() if v is None)
-        if fails == len(WATCH):
+        if fails == len(watch):
             fail_streak += 1
             if fail_streak == 3:
                 say(f"{now_hm()} !! 连续3轮全量快照失败（终端断了？）")
